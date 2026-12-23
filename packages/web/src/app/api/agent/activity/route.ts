@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     log.error("agent-activity", "getLogs failed", { error: String(err) });
     return NextResponse.json(
-      { error: "Failed to read agent activity", detail: String(err) },
+      { error: "Failed to read agent activity" },
       { status: 200 }
     );
   }

@@ -81,7 +81,7 @@ const handler = async (
     log.error("x402_signal", "Signal failed", { error: String(err) });
     // 5xx → x402 does not settle payment (wrapper settles only on status < 400)
     return NextResponse.json(
-      { error: "Signal generation failed", detail: String(err) },
+      { error: "Signal generation failed" },
       { status: 502 }
     );
   }

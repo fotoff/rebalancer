@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     log.error("ai_analyze_pair", "Analyze failed", { error: String(err) });
     return NextResponse.json(
-      { ok: false, error: "Pair analysis failed", detail: String(err) },
+      { ok: false, error: "Pair analysis failed" },
       { status: 200 }
     );
   }

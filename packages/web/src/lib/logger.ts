@@ -23,7 +23,8 @@ function emit(level: LogLevel, ctx: string, msg: string, data?: unknown) {
   };
   if (data !== undefined) entry.data = data;
 
-  const line = JSON.stringify(entry);
+  // Provider errors quote the full RPC URL, and the API key is part of its path.
+  const line = JSON.stringify(entry).replace(/(\/v[23]\/)[\w-]{16,}/g, "$1<redacted>");
   if (level === "error") {
     console.error(line);
   } else if (level === "warn") {

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     log.error("x402_probe", "Probe failed", { error: String(err) });
     return NextResponse.json(
-      { error: "Probe failed", detail: String(err) },
+      { error: "Probe failed" },
       { status: 502 }
     );
   }

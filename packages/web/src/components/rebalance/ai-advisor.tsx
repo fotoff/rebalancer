@@ -108,8 +108,6 @@ export function AiAdvisor({
     try {
       const result = await createSuggestedTriggers(
         recommendation,
-        pairId,
-        address,
         token1,
         token2,
         overridePct

@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     log.error("ai_suggest_pairs", "Suggest pairs failed", { error: String(err) });
     return NextResponse.json(
-      { error: "AI suggest-pairs failed", detail: String(err), pairs: [] },
+      { error: "AI suggest-pairs failed", pairs: [] },
       { status: 200 }
     );
   }

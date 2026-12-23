@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { signerError, useTriggerSigner } from "@/hooks/use-trigger-signer";
 
 export interface AiRecommendation {
   version: string;
@@ -124,11 +125,11 @@ export function useAiRecommendation() {
     []
   );
 
+  const { createTrigger } = useTriggerSigner();
+
   const createSuggestedTriggers = useCallback(
     async (
       rec: AiRecommendation,
-      pairId: string,
-      userAddress: string,
       fromToken: string,
       toToken: string,
       overridePct?: number
@@ -143,46 +144,31 @@ export function useAiRecommendation() {
             : trigger.rebalance_pct;
 
           const payload = {
-            pairId,
-            userAddress,
             direction: trigger.direction,
             metric: trigger.metric,
             type: trigger.trigger_type,
             value: trigger.value,
             fromToken: trigger.direction === "1to2" ? fromToken : toToken,
             toToken: trigger.direction === "1to2" ? toToken : fromToken,
-            autoEnabled: true,
+            // Triggers without a price token watch the token being sold.
+            priceToken:
+              trigger.metric === "price"
+                ? trigger.direction === "1to2" ? fromToken : toToken
+                : undefined,
             amountMode: "percent",
             amount: Math.round(pct * 100) / 100,
           };
 
-          console.log("[AI] Creating trigger:", payload);
-
-          const resp = await fetch("/api/triggers", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-
-          if (resp.ok) {
-            const data = await resp.json();
-            created.push(data.id);
-            console.log("[AI] Trigger created:", data.id);
-          } else {
-            const text = await resp.text();
-            const errMsg = `HTTP ${resp.status}: ${text}`;
-            errors.push(errMsg);
-            console.error("[AI] Trigger creation failed:", errMsg);
-          }
+          const data = await createTrigger(payload);
+          created.push(data.id);
         } catch (err) {
-          const errMsg = err instanceof Error ? err.message : String(err);
-          errors.push(errMsg);
-          console.error("[AI] Trigger creation error:", errMsg);
+          errors.push(signerError(err));
+          break; // the user cancelled or something is wrong: do not keep prompting
         }
       }
       return { created, errors };
     },
-    []
+    [createTrigger]
   );
 
   // Load a previously persisted recommendation for a pair. Returns its age (ms)

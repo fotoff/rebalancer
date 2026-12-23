@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node checker.mjs"
+    "start": "node checker-noncustodial.mjs",
+    "test": "node --test"
   },
   "dependencies": {
-    "viem": "^2.0.0"
+    "viem": "2.55.13"
   }
 }

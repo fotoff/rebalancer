@@ -71,6 +71,12 @@ function runMigrations(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_triggers_pair ON triggers(pair_id);
     CREATE INDEX IF NOT EXISTS idx_triggers_auto ON triggers(auto_enabled, status);
 
+    -- Spent signature nonces, so a captured trigger signature cannot be replayed.
+    CREATE TABLE IF NOT EXISTS used_nonces (
+      nonce    TEXT PRIMARY KEY,
+      used_at  TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS vault_history (
       id            TEXT PRIMARY KEY,
       user_address  TEXT NOT NULL,
@@ -139,6 +145,18 @@ function runMigrations(db: Database.Database) {
 
     CREATE INDEX IF NOT EXISTS idx_ai_pv_rec ON ai_policy_violations(recommendation_id);
   `);
+
+  // Added after launch: CREATE TABLE IF NOT EXISTS leaves existing tables as is.
+  const cols = new Set(
+    (db.prepare("PRAGMA table_info(triggers)").all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  for (const [name, type] of [
+    ["auth_sig", "TEXT"],
+    ["auth_nonce", "TEXT"],
+    ["auth_issued_at", "INTEGER"],
+  ]) {
+    if (!cols.has(name)) db.exec(`ALTER TABLE triggers ADD COLUMN ${name} ${type}`);
+  }
 }
 
 // ─── Types ───────────────────────────────────────────────
@@ -168,6 +186,9 @@ export interface DbTrigger {
   last_triggered: string | null;
   tx_hash: string | null;
   auto_task_id: string | null;
+  auth_sig: string | null;
+  auth_nonce: string | null;
+  auth_issued_at: number | null;
 }
 
 export interface DbVaultEvent {
@@ -253,6 +274,18 @@ function triggerToApi(t: DbTrigger) {
     lastTriggered: t.last_triggered ?? undefined,
     txHash: t.tx_hash ?? undefined,
     autoTaskId: t.auto_task_id ?? undefined,
+    // False for triggers created before owners had to sign; those never run.
+    signed: !!t.auth_sig,
+  };
+}
+
+/** Bot view: adds the owner's signature so the bot can verify it itself. */
+function triggerToBot(t: DbTrigger) {
+  return {
+    ...triggerToApi(t),
+    auth: t.auth_sig
+      ? { signature: t.auth_sig, nonce: t.auth_nonce, issuedAt: t.auth_issued_at }
+      : undefined,
   };
 }
 
@@ -275,10 +308,64 @@ export const triggers = {
   getAutoEnabled() {
     const rows = getDb()
       .prepare(
-        "SELECT * FROM triggers WHERE auto_enabled = 1 AND status != 'disabled'"
+        "SELECT * FROM triggers WHERE auto_enabled = 1 AND status = 'active'"
       )
       .all() as DbTrigger[];
-    return rows.map(triggerToApi);
+    return rows.map(triggerToBot);
+  },
+
+  /** Claimed by the bot, outcome not recorded yet. */
+  getPending() {
+    const rows = getDb()
+      .prepare("SELECT * FROM triggers WHERE auto_task_id = 'executing'")
+      .all() as DbTrigger[];
+    return rows.map(triggerToBot);
+  },
+
+  isExecuting(id: string): boolean {
+    return this.getById(id)?.auto_task_id === "executing";
+  },
+
+  /**
+   * Take a trigger out of rotation and store its tx hash in one statement,
+   * before anything is broadcast. Only one caller can win, so a trigger cannot
+   * run twice however the bot fails afterwards.
+   */
+  claim(id: string, txHash: string): boolean {
+    return (
+      getDb()
+        .prepare(
+          `UPDATE triggers SET auto_enabled = 0, auto_task_id = 'executing', tx_hash = ?, last_triggered = ?
+           WHERE id = ? AND auto_enabled = 1 AND status = 'active' AND auth_sig IS NOT NULL
+             AND auto_task_id IS NOT 'executing'`
+        )
+        .run(txHash, new Date().toISOString(), id).changes === 1
+    );
+  },
+
+  finish(id: string, status: "triggered" | "disabled", note: string | null): boolean {
+    return (
+      getDb()
+        .prepare(
+          "UPDATE triggers SET status = ?, auto_enabled = 0, auto_task_id = ? WHERE id = ? AND auto_task_id = 'executing'"
+        )
+        .run(status, note, id).changes === 1
+    );
+  },
+
+  setEnabled(id: string, on: boolean) {
+    getDb()
+      .prepare(
+        "UPDATE triggers SET auto_enabled = ?, status = ?, auto_task_id = NULL WHERE id = ? AND auto_task_id IS NOT 'executing'"
+      )
+      .run(on ? 1 : 0, on ? "active" : "disabled", id);
+  },
+
+  /** False if this signature nonce was already spent. */
+  useNonce(nonce: string): boolean {
+    const db = getDb();
+    db.prepare("DELETE FROM used_nonces WHERE used_at < datetime('now', '-1 day')").run();
+    return db.prepare("INSERT OR IGNORE INTO used_nonces (nonce) VALUES (?)").run(nonce.toLowerCase()).changes === 1;
   },
 
   getById(id: string): DbTrigger | undefined {
@@ -301,13 +388,15 @@ export const triggers = {
     autoEnabled: boolean;
     amountMode: string;
     amount: number;
+    auth: { signature: string; nonce: string; issuedAt: number };
   }) {
     getDb()
       .prepare(
         `INSERT INTO triggers
          (id, pair_id, user_address, direction, metric, price_token, type, value,
-          from_token, to_token, auto_enabled, amount_mode, amount, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`
+          from_token, to_token, auto_enabled, amount_mode, amount, status,
+          auth_sig, auth_nonce, auth_issued_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`
       )
       .run(
         t.id,
@@ -322,56 +411,14 @@ export const triggers = {
         t.toToken,
         t.autoEnabled ? 1 : 0,
         t.amountMode,
-        t.amount
+        t.amount,
+        t.auth.signature,
+        t.auth.nonce,
+        t.auth.issuedAt
       );
     // Return the API shape
     const row = this.getById(t.id)!;
     return triggerToApi(row);
-  },
-
-  update(
-    id: string,
-    fields: {
-      autoEnabled?: boolean;
-      status?: string;
-      lastTriggered?: string;
-      txHash?: string;
-      autoTaskId?: string;
-    }
-  ) {
-    const sets: string[] = [];
-    const vals: unknown[] = [];
-
-    if (fields.autoEnabled !== undefined) {
-      sets.push("auto_enabled = ?");
-      vals.push(fields.autoEnabled ? 1 : 0);
-    }
-    if (fields.status !== undefined) {
-      sets.push("status = ?");
-      vals.push(fields.status);
-    }
-    if (fields.lastTriggered !== undefined) {
-      sets.push("last_triggered = ?");
-      vals.push(fields.lastTriggered);
-    }
-    if (fields.txHash !== undefined) {
-      sets.push("tx_hash = ?");
-      vals.push(fields.txHash);
-    }
-    if (fields.autoTaskId !== undefined) {
-      sets.push("auto_task_id = ?");
-      vals.push(fields.autoTaskId);
-    }
-
-    if (sets.length === 0) return null;
-
-    vals.push(id);
-    getDb()
-      .prepare(`UPDATE triggers SET ${sets.join(", ")} WHERE id = ?`)
-      .run(...vals);
-
-    const row = this.getById(id);
-    return row ? triggerToApi(row) : null;
   },
 
   delete(id: string): boolean {

@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatUnits } from "viem";
 import { useVaultBalances } from "@/hooks/use-vault-balances";
 import { useUserVault } from "@/hooks/use-user-vault";
+import { signerError, useTriggerSigner } from "@/hooks/use-trigger-signer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ export type Trigger = {
   lastTriggered?: string;
   txHash?: string;
   autoTaskId?: string;
+  signed?: boolean;
 };
 
 const OPERATORS = [
@@ -83,11 +85,13 @@ export function TriggerForm({
 }: TriggerFormProps) {
   const { address } = useAccount();
   const queryClient = useQueryClient();
+  const { createTrigger, triggerAction } = useTriggerSigner();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [metric, setMetric] = useState<"price" | "ratio">("price");
   const [priceToken, setPriceToken] = useState<string>(token1);
   const [triggerType, setTriggerType] = useState<"gte" | "lte" | "eq">("gte");
   const [triggerValue, setTriggerValue] = useState(
-    metric === "ratio" ? ratio.toFixed(2) : ""
+    metric === "ratio" ? String(Number(ratio.toPrecision(6))) : ""
   );
 
   // Amount state
@@ -110,58 +114,43 @@ export function TriggerForm({
   });
 
   const addMutation = useMutation({
-    mutationFn: async (trigger: Omit<Trigger, "id">) => {
-      const res = await fetch("/api/triggers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...trigger, pairId, userAddress: address }),
-      });
-      if (!res.ok) throw new Error("Failed to add trigger");
-      return res.json();
-    },
+    mutationFn: createTrigger,
+    onMutate: () => setActionError(null),
+    onError: (e) => setActionError(signerError(e)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["triggers", address, pairId] });
-      setTriggerValue(metric === "ratio" ? ratio.toFixed(2) : "");
+      setTriggerValue(metric === "ratio" ? String(Number(ratio.toPrecision(6))) : "");
       setAmountValue("100");
     },
   });
 
   const removeMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch(`/api/triggers?id=${id}&userAddress=${address}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to remove");
-    },
+    mutationFn: (id: string) => triggerAction(id, "delete"),
+    onMutate: () => setActionError(null),
+    onError: (e) => setActionError(signerError(e)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["triggers", address, pairId] });
     },
   });
 
-  // Auto-mode toggle (direct PATCH)
+  // Auto-mode toggle (signed by the owner)
   const [autoToggling, setAutoToggling] = useState<string | null>(null);
   const toggleAuto = useCallback(
     async (triggerId: string, enable: boolean) => {
       setAutoToggling(triggerId);
+      setActionError(null);
       try {
-        await fetch("/api/triggers", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: triggerId,
-            userAddress: address,
-            autoEnabled: enable,
-            status: enable ? "active" : "disabled",
-          }),
-        });
+        await triggerAction(triggerId, enable ? "enable" : "disable");
         queryClient.invalidateQueries({
           queryKey: ["triggers", address, pairId],
         });
       } catch (err) {
-        console.error("Toggle auto error:", err);
+        setActionError(signerError(err));
       } finally {
         setAutoToggling(null);
       }
     },
-    [address, pairId, queryClient]
+    [address, pairId, queryClient, triggerAction]
   );
 
   const handleAdd = () => {
@@ -174,8 +163,6 @@ export function TriggerForm({
     if (amountMode === "percent" && amt > 100) return;
 
     addMutation.mutate({
-      pairId,
-      userAddress: address ?? "",
       direction,
       metric,
       priceToken: metric === "price" ? priceToken : undefined,
@@ -183,7 +170,6 @@ export function TriggerForm({
       value: val,
       fromToken,
       toToken,
-      autoEnabled: true,
       amountMode,
       amount: amt,
     });
@@ -309,7 +295,7 @@ export function TriggerForm({
               checked={metric === "ratio"}
               onChange={() => {
                 setMetric("ratio");
-                setTriggerValue(ratio.toFixed(2));
+                setTriggerValue(String(Number(ratio.toPrecision(6))));
               }}
               className="rounded-full"
             />
@@ -356,7 +342,7 @@ export function TriggerForm({
             value={triggerValue}
             onChange={(e) => setTriggerValue(e.target.value)}
             step={metric === "price" ? "0.01" : "0.0001"}
-            placeholder={metric === "ratio" ? ratio.toFixed(2) : "0"}
+            placeholder={metric === "ratio" ? String(Number(ratio.toPrecision(6))) : "0"}
             className="w-32"
           />
           {metric === "ratio" && (
@@ -486,8 +472,13 @@ export function TriggerForm({
           onClick={handleAdd}
           disabled={!address || !canAdd || addMutation.isPending}
         >
-          {addMutation.isPending ? "Adding..." : "Add trigger"}
+          {addMutation.isPending ? "Sign in your wallet..." : "Add trigger"}
         </Button>
+        <p className="text-xs text-muted-foreground">
+          Your wallet will ask for a signature. It is free and proves the trigger
+          is yours.
+        </p>
+        {actionError && <p className="text-xs text-destructive">{actionError}</p>}
 
         {/* ---- Active triggers ---- */}
         {activeTriggers.length > 0 && (
@@ -524,7 +515,7 @@ export function TriggerForm({
                       <Switch
                         checked={t.autoEnabled}
                         onCheckedChange={(checked) => toggleAuto(t.id, checked)}
-                        disabled={autoToggling === t.id}
+                        disabled={autoToggling === t.id || !t.signed || t.autoTaskId === "executing"}
                       />
                     <span className="text-xs text-muted-foreground">
                       {autoToggling === t.id
@@ -534,12 +525,15 @@ export function TriggerForm({
                           : "Trigger off"}
                     </span>
                     </div>
-                    {t.autoEnabled && (
+                    {!t.signed ? (
+                      <Badge variant="warning">Not running: delete and add again to sign</Badge>
+                    ) : t.autoTaskId === "executing" ? (
+                      <Badge variant="outline">Executing...</Badge>
+                    ) : t.autoTaskId === "reverted" || t.autoTaskId === "expired" ? (
+                      <Badge variant="warning">Stopped: the last trade failed</Badge>
+                    ) : t.autoEnabled ? (
                       <Badge variant="success">Active</Badge>
-                    )}
-                    {t.status === "disabled" && !t.autoEnabled && (
-                      <Badge variant="warning">Auto-stop (balance 0)</Badge>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -599,7 +593,7 @@ export function TriggerForm({
                       variant="outline"
                       size="sm"
                       onClick={() => toggleAuto(t.id, true)}
-                      disabled={autoToggling === t.id}
+                      disabled={autoToggling === t.id || !t.signed}
                       className="ml-auto text-xs"
                     >
                       {autoToggling === t.id ? "..." : "Turn on again"}

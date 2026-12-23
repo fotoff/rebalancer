@@ -270,7 +270,7 @@ export async function GET() {
   } catch (err) {
     log.error("stats", "Stats read failed", { error: String(err) });
     return NextResponse.json(
-      { error: "Failed to read stats", detail: String(err) },
+      { error: "Failed to read stats" },
       { status: 200 }
     );
   }
