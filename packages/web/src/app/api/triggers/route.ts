@@ -11,6 +11,7 @@ import {
   parseAddress,
   unauthorized,
 } from "@/lib/api-utils";
+import { recordCheck } from "@/lib/automation";
 import { log } from "@/lib/logger";
 import {
   createTriggerTypedData,
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
   // Bot-only listings; these include owners' signatures.
   if (searchParams.get("autoEnabled") === "true" || searchParams.get("pending") === "true") {
     if (!verifyApiKey(request)) return unauthorized("API key required");
+    recordCheck(request.headers);
     return NextResponse.json(
       searchParams.get("pending") === "true" ? triggers.getPending() : triggers.getAutoEnabled()
     );

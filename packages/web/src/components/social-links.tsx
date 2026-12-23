@@ -48,41 +48,23 @@ export function SocialLinks({ className = "" }: { className?: string }) {
 /** Named card for the landing page — states who is behind the project. */
 export function BuiltBy() {
   return (
-    <section className="mx-auto max-w-4xl px-4 pb-12">
-      <div className="rounded-xl border border-border bg-card p-6 text-center">
-        <h3 className="text-sm font-semibold text-foreground">
-          Built in the open by{" "}
-          <a
-            href="https://x.com/wardarc"
-            target="_blank"
-            rel="noopener noreferrer me"
-            className="underline underline-offset-4"
-          >
-            @wardarc
-          </a>
-        </h3>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-          Every contract is verified on BaseScan and the whole application is
-          public on GitHub — the code doing the rebalancing is the code you can
-          read. Questions and bug reports are welcome on any of these.
+    <section className="grid gap-x-12 gap-y-6 sm:grid-cols-[1fr_1.25fr]">
+      <h2 className="text-3xl font-semibold leading-tight tracking-[-0.025em]">Built in the open by @wardarc</h2>
+      <div>
+        <p className="text-muted-foreground">
+          Every contract is verified on BaseScan, and the app, the contracts and the trading service are public on
+          GitHub. Questions and bug reports are welcome.
         </p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           {SOCIALS.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer me"
-              className="text-foreground hover:underline"
-            >
-              {s.label}{" "}
-              <span className="text-muted-foreground">{s.handle}</span>
-            </a>
+            <li key={s.label}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer me" className="font-medium underline decoration-border underline-offset-4 hover:decoration-current">
+                {s.label} <span className="text-muted-foreground">{s.handle}</span>
+              </a>
+            </li>
           ))}
-          <span className="text-foreground">
-            Discord <span className="text-muted-foreground">{DISCORD_HANDLE}</span>
-          </span>
-        </div>
+          <li className="font-medium">Discord <span className="text-muted-foreground">{DISCORD_HANDLE}</span></li>
+        </ul>
       </div>
     </section>
   );

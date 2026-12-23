@@ -140,7 +140,7 @@ export function AiAdvisor({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI Advisor</CardTitle>
+        <CardTitle>What the history says</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Refresh / Get recommendation button */}
@@ -152,7 +152,7 @@ export function AiAdvisor({
         </Button>
 
         {cacheAge != null && rec && !loading && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-warning">
             Showing your last saved analysis
             {cacheAge > 60_000
               ? ` (${cacheAge >= 3_600_000
@@ -171,13 +171,13 @@ export function AiAdvisor({
 
         {!rec && !loading && !error && (
           <p className="text-sm text-muted-foreground/70">
-            Click &quot;Get recommendation&quot; for AI analysis of {sym1}/{sym2}
+            Click &quot;Get recommendation&quot; to replay the rebalancing rule on {sym1}/{sym2}
           </p>
         )}
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-buy border-t-transparent" />
             Analyzing {sym1}/{sym2}...
           </div>
         )}
@@ -245,9 +245,9 @@ export function AiAdvisor({
                   <Alert
                     key={i}
                     variant={v.severity === "BLOCK" ? "destructive" : "default"}
-                    className={v.severity !== "BLOCK" ? "border-amber-200 bg-amber-50" : ""}
+                    className={v.severity !== "BLOCK" ? "border-transparent bg-warning-soft" : ""}
                   >
-                    <AlertDescription className={`text-xs ${v.severity === "BLOCK" ? "" : "text-amber-600"}`}>
+                    <AlertDescription className={`text-xs ${v.severity === "BLOCK" ? "" : "text-warning"}`}>
                       {v.severity === "BLOCK" ? "Blocked" : "Warning"}: {v.message}
                     </AlertDescription>
                   </Alert>
@@ -258,8 +258,8 @@ export function AiAdvisor({
             {/* Trigger suggestions */}
             {(rec.action === "SUGGEST_TRIGGERS" || rec.action === "REBALANCE_NOW") &&
               rec.triggers_suggestion.length > 0 && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                  <p className="mb-2 text-sm font-medium text-blue-600">
+                <div className="rounded-lg border border-buy bg-buy-soft p-4">
+                  <p className="mb-2 text-sm font-medium text-buy-ink">
                     Suggested triggers:
                   </p>
                   {rec.triggers_suggestion.map((t, i) => (
@@ -299,7 +299,7 @@ export function AiAdvisor({
                   </div>
 
                   {triggerError && (
-                    <div className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-600">
+                    <div className="mt-2 rounded bg-destructive/10 px-2 py-1 text-xs text-destructive">
                       {triggerError}
                     </div>
                   )}
@@ -330,7 +330,7 @@ export function AiAdvisor({
                   </div>
                 )}
 
-                <div className="mt-2 border-t border-border pt-2 text-[10px] text-muted-foreground/70">
+                <div className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground/70">
                   ID: {rec.recommendation_id} | Model: {rec.model_version} | {rec.timestamp}
                 </div>
               </div>
@@ -353,9 +353,9 @@ function MetricBadge({
 }) {
   const color =
     positive === true
-      ? "text-emerald-600"
+      ? "text-positive"
       : positive === false
-        ? "text-red-600"
+        ? "text-destructive"
         : "text-muted-foreground";
   return (
     <span className={`rounded bg-muted px-2 py-0.5 ${color}`}>

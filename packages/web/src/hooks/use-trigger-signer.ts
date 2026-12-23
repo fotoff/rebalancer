@@ -17,7 +17,7 @@ async function send(method: string, body: unknown) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error?.message ?? `HTTP ${res.status}`);
+  if (!res.ok) throw new Error(data?.error?.message ?? "The service did not answer. Try again in a moment.");
   return data;
 }
 
@@ -59,6 +59,6 @@ export function useTriggerSigner() {
 /** Wallet errors are paragraphs of internals; show one readable line. */
 export function signerError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
-  if (/rejected|denied/i.test(msg)) return "Cancelled in your wallet";
+  if (/rejected|denied/i.test(msg)) return "Cancelled in your wallet.";
   return msg.split("\n")[0].slice(0, 140);
 }

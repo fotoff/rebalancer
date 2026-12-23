@@ -1,11 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Host_Grotesk } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
+const sans = Host_Grotesk({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1118" },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: "Rebalancer — Non-Custodial Token Rebalancing on Base",
+  title: "Rebalancer: automatic token swaps from your own vault",
   description:
-    "Automatic non-custodial token rebalancing on Base L2. AI advisor, smart triggers, real-time price monitoring. Set and forget.",
+    "Say when to swap one token into another, or let your own agent do it inside limits you set. Your tokens stay in a vault only you can withdraw from.",
   other: {
     // Base app domain verification
     "base:app_id": "6a50dca11af1f180d46a8795",
@@ -21,8 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="antialiased" suppressHydrationWarning>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

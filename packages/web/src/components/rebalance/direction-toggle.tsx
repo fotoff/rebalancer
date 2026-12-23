@@ -50,7 +50,7 @@ export function DirectionToggle({
       <div className="text-sm text-muted-foreground">
         1 {fromSym} ={" "}
         <span className="font-semibold text-foreground">
-          {displayRatio.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+          {displayRatio.toLocaleString("en-US", { maximumFractionDigits: 4 })}
         </span>{" "}
         {toSym}
       </div>

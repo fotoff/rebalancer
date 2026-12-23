@@ -69,14 +69,14 @@ export function PriceChart({
               data={data.data}
               margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="oklch(var(--border))" />
               <XAxis
                 dataKey="date"
-                tick={{ fill: "#64748b", fontSize: 10 }}
-                tickFormatter={(v) => new Date(v).toLocaleDateString("ru", { day: "2-digit", month: "short" })}
+                tick={{ fill: "oklch(var(--muted-foreground))", fontSize: 10 }}
+                tickFormatter={(v) => new Date(v).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
               />
               <YAxis
-                tick={{ fill: "#64748b", fontSize: 10 }}
+                tick={{ fill: "oklch(var(--muted-foreground))", fontSize: 10 }}
                 tickFormatter={(v) => `${v}%`}
               />
               <Tooltip
@@ -88,7 +88,7 @@ export function PriceChart({
                 labelStyle={{ color: "hsl(var(--foreground))" }}
                 formatter={(value: number | undefined) => [value != null ? `${value.toFixed(2)}%` : "—", undefined]}
                 labelFormatter={(label) =>
-                  new Date(label).toLocaleDateString("ru", {
+                  new Date(label).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
@@ -96,13 +96,13 @@ export function PriceChart({
                 }
               />
               <Legend />
-              <ReferenceLine y={0} stroke="#cbd5e1" strokeDasharray="3 3" />
+              <ReferenceLine y={0} stroke="oklch(var(--border))" strokeDasharray="3 3" />
               {data.data[0]?.[addr1] !== undefined && (
                 <Line
                   type="monotone"
                   dataKey={addr1}
                   name={symbol1}
-                  stroke="#3b82f6"
+                  stroke="oklch(var(--sell))"
                   strokeWidth={2}
                   dot={false}
                   connectNulls
@@ -113,7 +113,7 @@ export function PriceChart({
                   type="monotone"
                   dataKey={addr2}
                   name={symbol2}
-                  stroke="#d48beb"
+                  stroke="oklch(var(--buy))"
                   strokeWidth={2}
                   dot={false}
                   connectNulls

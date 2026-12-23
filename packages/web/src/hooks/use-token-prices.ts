@@ -30,15 +30,19 @@ export function useTokenPrices(
       const allAddrs = addrKey.split(",");
       const CHUNK = 25;
       const merged: Record<string, number> = {};
+      let answered = false;
       for (let i = 0; i < allAddrs.length; i += CHUNK) {
         const chunk = allAddrs.slice(i, i + CHUNK).join(",");
         const params = new URLSearchParams({ addresses: chunk });
         if (poolFallback) params.set("pool_fallback", "true");
         const res = await fetch(`/api/prices?${params}`);
         if (!res.ok) continue;
+        answered = true;
         const data = (await res.json()) as Record<string, number>;
         Object.assign(merged, data);
       }
+      // "We could not ask" must not look like "this token has no price".
+      if (!answered) throw new Error("Prices are unavailable");
       return merged;
     },
     enabled: addrKey.length > 0,

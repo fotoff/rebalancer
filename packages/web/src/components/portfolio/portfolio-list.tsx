@@ -33,8 +33,8 @@ function PriceChangeCell({ value }: { value: number | null | undefined }) {
   const color = isZero
     ? "text-muted-foreground"
     : isPositive
-      ? "text-emerald-600"
-      : "text-red-600";
+      ? "text-positive"
+      : "text-destructive";
   return (
     <span className={color}>
       {isPositive ? "+" : ""}
@@ -90,8 +90,8 @@ function VaultBalanceHint({
   const vBal = vaultBalances[resolveVaultAddr(address)];
   if (!vBal || vBal <= 0) return null;
   return (
-    <div className="text-[10px] text-cyan-600">
-      + {vBal.toLocaleString(undefined, { maximumFractionDigits: 4 })} in vault
+    <div className="text-xs text-buy-ink">
+      + {vBal.toLocaleString("en-US", { maximumFractionDigits: 4 })} in vault
     </div>
   );
 }
@@ -116,7 +116,7 @@ function TotalValueCell({
         {formatUsd(totalUsdItem)}
       </span>
       {vUsd > 0.01 && (
-        <div className="text-[10px] text-cyan-600">
+        <div className="text-xs text-buy-ink">
           vault: {formatUsd(vUsd)}
         </div>
       )}
@@ -330,7 +330,7 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
                     </td>
                     <td className="py-3">
                       <div className="text-foreground">
-                        {item.balance.toLocaleString(undefined, {
+                        {item.balance.toLocaleString("en-US", {
                           maximumFractionDigits: 6,
                         })}
                       </div>
@@ -402,7 +402,7 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
                 return (
                   <tr
                     key={`vault-${addr}`}
-                    className="border-b border-cyan-200 bg-cyan-50 transition-all duration-300 ease-in-out hover:bg-cyan-100/50"
+                    className="border-b border-buy bg-buy-soft transition-all duration-300 ease-in-out hover:bg-buy-soft/50"
                   >
                     <td className="py-3">
                       <div className="flex items-center gap-3">
@@ -426,13 +426,13 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
                     <td className="py-3">
                       {wBal > 0 && (
                         <div className="text-foreground">
-                          {wBal.toLocaleString(undefined, { maximumFractionDigits: 6 })}
-                          <span className="ml-1 text-[10px] text-muted-foreground">wallet</span>
+                          {wBal.toLocaleString("en-US", { maximumFractionDigits: 6 })}
+                          <span className="ml-1 text-xs text-muted-foreground">wallet</span>
                         </div>
                       )}
-                      <div className="text-cyan-700">
-                        {vBal.toLocaleString(undefined, { maximumFractionDigits: 6 })}
-                        <span className="ml-1 text-[10px] text-cyan-600/70">in vault</span>
+                      <div className="text-buy-ink">
+                        {vBal.toLocaleString("en-US", { maximumFractionDigits: 6 })}
+                        <span className="ml-1 text-xs text-buy-ink">in vault</span>
                       </div>
                     </td>
                     <td className="py-3 text-foreground">
@@ -445,7 +445,7 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
                       <PriceChangeCell value={meta?.priceChange24h} />
                     </td>
                     <td className="py-3 pl-2">
-                      <span className={wBal > 0 ? "text-foreground" : "text-cyan-700"}>
+                      <span className={wBal > 0 ? "text-foreground" : "text-buy-ink"}>
                         {formatUsd(totalUsd)}
                       </span>
                     </td>
@@ -525,7 +525,7 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
               {formatUsd(totalUsd + vaultTotalUsd)}
             </span>
             {vaultTotalUsd > 0.01 && (
-              <span className="ml-2 text-xs text-cyan-600">
+              <span className="ml-2 text-xs text-buy-ink">
                 (vault: {formatUsd(vaultTotalUsd)})
               </span>
             )}
@@ -558,13 +558,13 @@ export function PortfolioList({ onAddToPair }: PortfolioListProps) {
                     </span>
                   </a>
                   <span className="w-28 truncate text-right text-muted-foreground">
-                    {t.balanceFormatted.toLocaleString(undefined, {
+                    {t.balanceFormatted.toLocaleString("en-US", {
                       maximumFractionDigits: 4,
                     })}
                   </span>
                   <Badge
                     variant="secondary"
-                    className="shrink-0 text-[10px] font-normal"
+                    className="shrink-0 text-xs font-normal"
                   >
                     {t.reason === "low_liquidity"
                       ? "low liq"

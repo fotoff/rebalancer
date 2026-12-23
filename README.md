@@ -2,12 +2,13 @@
 
 **Non-custodial token rebalancing on Base L2.**
 
-Rebalancer automatically monitors token pairs and executes rebalancing swaps when price conditions are met — keeping your portfolio balanced while you stay in full control of your funds.
+Write one rule, such as "when WETH rises to $1,650, move 25% of my WETH into USDC", or give your own agent a spending limit. The swap happens inside a vault contract only you can withdraw from.
 
 ## Features
 
-- **Non-Custodial Vault** — Your tokens are held in a smart contract you control. No third-party access.
-- **Smart Triggers** — Set ratio-based, price-based, or trend-guarded triggers. The system monitors 24/7 and executes when conditions are met.
+- **Your own vault** — A contract per user. The service can only swap pairs you allow, in the direction you allow; only your wallet can withdraw.
+- **Rules** — One sentence: which price to watch, the target, how much to move, from which token into which. Each rule is signed by its owner and runs once.
+- **Agent vault** — A separate vault for trading agents, with a limit per trade, a limit per day, an end date and one-click revoke, all enforced by the contract.
 - **Advisor** — When two tokens drift apart, replays the same rebalance on that pair's recent price history, net of estimated costs, and suggests it only if it beat holding. A Claude model can review a proposed trade and veto it.
 - **Best DEX Routing** — Swaps are executed via [LI.FI](https://li.fi) aggregator for optimal rates across multiple DEXes.
 - **Base L2** — Built on Base for fast, cheap transactions with sub-cent gas fees.
@@ -38,10 +39,12 @@ packages/
 
 ## How It Works
 
-1. **Connect Wallet** — Connect to Base network via RainbowKit
-2. **Create a Pair** — Select two tokens and deposit them into the vault
-3. **Set Triggers** — Manually or via AI recommendations, set conditions for rebalancing
-4. **Auto-Rebalance** — Trigger checker monitors prices and executes swaps automatically when conditions are met
+1. **Write the rule** — No wallet needed to try it
+2. **Create a vault and add the token** — Once per wallet; ETH is wrapped on the way in
+3. **Allow the pair** — One direction only, with a slippage limit checked against an oracle where one exists
+4. **Sign** — The service checks prices every 5 minutes and trades once when the condition is met
+
+Agents follow the same steps on the Agent page, with limits instead of a price.
 
 ## Getting Started
 

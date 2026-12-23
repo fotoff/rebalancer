@@ -56,8 +56,7 @@ export function usePairSuggestions() {
         });
 
         if (!resp.ok) {
-          const text = await resp.text();
-          throw new Error(`HTTP ${resp.status}: ${text}`);
+          throw new Error("The analysis service did not answer. Try again in a moment.");
         }
 
         const data = await resp.json();

@@ -28,14 +28,18 @@ type DexPair = {
   liquidity?: { usd?: number };
 };
 
-async function fetchDexScreenerPrices(addresses: string[]): Promise<Record<string, number>> {
+async function fetchDexScreenerPrices(
+  addresses: string[]
+): Promise<{ prices: Record<string, number>; answered: boolean }> {
   const result: Record<string, number> = {};
   const CHUNK = 30;
+  let answered = false;
   for (let i = 0; i < addresses.length; i += CHUNK) {
     const chunk = addresses.slice(i, i + CHUNK);
     const url = `${DEXSCREENER_BASE}/tokens/v1/base/${chunk.join(",")}`;
-    const res = await fetch(url, { next: { revalidate: 60 } });
-    if (!res.ok) continue;
+    const res = await fetch(url, { next: { revalidate: 60 }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+    if (!res?.ok) continue;
+    answered = true;
     const pairs = (await res.json()) as DexPair[];
     for (const p of pairs) {
       const baseAddr = p.baseToken?.address?.toLowerCase();
@@ -50,7 +54,7 @@ async function fetchDexScreenerPrices(addresses: string[]): Promise<Record<strin
       }
     }
   }
-  return result;
+  return { prices: result, answered };
 }
 
 /** Fetch price from GeckoTerminal pools for a single token */
@@ -87,6 +91,11 @@ async function fetchPoolPrice(addr: string): Promise<number> {
   return 0;
 }
 
+const hasAny = (r: Record<string, number>) => Object.values(r).some((v) => v > 0);
+
+/** All zeros would read as "these tokens are worthless" instead of "we could not ask". */
+const unavailable = () => NextResponse.json({ error: "Prices are unavailable" }, { status: 503 });
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const addressesParam = searchParams.get("addresses");
@@ -107,7 +116,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // Step 1: DexScreener
-    const dexPrices = await fetchDexScreenerPrices(addresses);
+    const { prices: dexPrices, answered } = await fetchDexScreenerPrices(addresses);
     for (const addr of addresses) {
       if (dexPrices[addr] && dexPrices[addr] > 0) {
         result[addr] = dexPrices[addr];
@@ -166,9 +175,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return NextResponse.json(result);
+    return answered || hasAny(result) ? NextResponse.json(result) : unavailable();
   } catch (e) {
     console.error("Price fetch error:", e);
-    return NextResponse.json(result);
+    return hasAny(result) ? NextResponse.json(result) : unavailable();
   }
 }

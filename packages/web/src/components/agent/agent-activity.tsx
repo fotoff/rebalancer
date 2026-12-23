@@ -74,7 +74,7 @@ export function AgentActivity({ vault }: { vault: `0x${string}` }) {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-base">Agent activity</CardTitle>
-          <Badge variant="secondary" className="text-[10px]">
+          <Badge variant="secondary" className="text-xs">
             {isLoading ? "…" : `${trades.length} recent`}
           </Badge>
         </div>
@@ -90,7 +90,7 @@ export function AgentActivity({ vault }: { vault: `0x${string}` }) {
           </p>
         ) : trades.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
-            No trades yet in the scanned window.
+            No recent trades.
           </p>
         ) : (
           <div className="space-y-2">
@@ -110,11 +110,11 @@ export function AgentActivity({ vault }: { vault: `0x${string}` }) {
                       {amt(t.amountIn, f.decimals)} {f.symbol} &rarr;{" "}
                       {amt(t.netOut, to.decimals)} {to.symbol}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {ago(t.timestamp)}
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                     <span>agent {short(t.agent)}</span>
                     <span>
                       fee {amt(t.fee, to.decimals)} {to.symbol}
@@ -125,10 +125,9 @@ export function AgentActivity({ vault }: { vault: `0x${string}` }) {
             })}
           </div>
         )}
-        <p className="mt-3 text-[11px] text-muted-foreground">
-          Read from <code>AgentTraded</code> events on Base, not from our
-          records — agents run outside this service. Only recent blocks are
-          scanned, so older trades exist on-chain without appearing here.
+        <p className="mt-3 text-xs text-muted-foreground">
+          Read from the chain. Only recent blocks are scanned, so older trades
+          may be missing here.
         </p>
       </CardContent>
     </Card>

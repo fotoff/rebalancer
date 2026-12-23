@@ -29,9 +29,9 @@ const VERDICT_LABEL: Record<string, { label: string; variant: "success" | "destr
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div>
-      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="text-sm font-medium text-foreground">{value}</div>
-      {hint && <div className="text-[10px] text-muted-foreground/70">{hint}</div>}
+      {hint && <div className="text-xs text-muted-foreground/70">{hint}</div>}
     </div>
   );
 }
@@ -121,7 +121,7 @@ export function PairAnalytics({ token1, token2, sym1, sym2 }: Props) {
                   Rebalancing vs holding
                 </span>
                 {verdict && (
-                  <Badge variant={verdict.variant} className="text-[10px]">
+                  <Badge variant={verdict.variant} className="text-xs">
                     {verdict.label}
                   </Badge>
                 )}
@@ -142,7 +142,7 @@ export function PairAnalytics({ token1, token2, sym1, sym2 }: Props) {
                 />
                 <Stat label="Trades" value={String(bt.rebalance_count)} hint={`cost ${bt.total_cost_pct}%`} />
               </div>
-              <p className="mt-2 text-[10px] text-muted-foreground/70">
+              <p className="mt-2 text-xs text-muted-foreground/70">
                 Simulated on {bt.bars} bars ({data.timeframe}). Max drawdown{" "}
                 {bt.max_drawdown_pct}%
                 {bt.sharpe != null && ` · Sharpe ${bt.sharpe}`}. Past performance
@@ -159,7 +159,7 @@ export function PairAnalytics({ token1, token2, sym1, sym2 }: Props) {
                       {sym1}/{sym2} statistics
                     </span>
                     {regime && (
-                      <Badge variant={regime.variant} className="text-[10px]">
+                      <Badge variant={regime.variant} className="text-xs">
                         {regime.label}
                       </Badge>
                     )}
@@ -182,7 +182,7 @@ export function PairAnalytics({ token1, token2, sym1, sym2 }: Props) {
                     />
                     <Stat label="Correlation" value={String(stats.correlation)} />
                   </div>
-                  <p className="text-[10px] text-muted-foreground/70">
+                  <p className="text-xs text-muted-foreground/70">
                     {stats.is_cointegrated
                       ? "The spread is statistically stationary — divergences have historically converged."
                       : "The spread is not statistically stationary, so divergence alone is a weak signal for this pair."}

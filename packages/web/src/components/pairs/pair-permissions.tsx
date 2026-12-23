@@ -103,7 +103,7 @@ export function PairPermissions({
 
   if (!vault) {
     return (
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Create your vault to auto-rebalance this pair.
       </p>
     );
@@ -113,7 +113,7 @@ export function PairPermissions({
     <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
       {allowed ? (
         <div className="flex items-center justify-between gap-2">
-          <Badge variant="success" className="text-[10px]">
+          <Badge variant="success" className="text-xs">
             Auto-rebalance ON{trusted ? " · trusted quote" : " · oracle"}
           </Badge>
           <Button
@@ -121,7 +121,7 @@ export function PairPermissions({
             variant="ghost"
             disabled={busy}
             onClick={() => setBoth(false)}
-            className="h-6 px-2 text-[11px] text-destructive hover:text-destructive"
+            className="h-6 px-2 text-xs text-destructive hover:text-destructive"
           >
             {busy ? "…" : "Disable"}
           </Button>
@@ -129,7 +129,7 @@ export function PairPermissions({
       ) : (
         <div className="space-y-1.5">
           {!hasOracle && (
-            <label className="flex items-start gap-1.5 text-[10px] leading-snug text-amber-700">
+            <label className="flex items-start gap-1.5 text-xs leading-snug text-warning">
               <input
                 type="checkbox"
                 checked={trust}
@@ -143,13 +143,13 @@ export function PairPermissions({
             size="sm"
             disabled={busy}
             onClick={() => setBoth(true)}
-            className="h-7 w-full text-[11px]"
+            className="h-7 w-full text-xs"
           >
             {busy ? "…" : "Allow auto-rebalance (both ways)"}
           </Button>
         </div>
       )}
-      {err && <p className="text-[10px] text-destructive">{err}</p>}
+      {err && <p className="text-xs text-destructive">{err}</p>}
     </div>
   );
 }

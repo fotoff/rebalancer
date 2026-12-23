@@ -62,7 +62,11 @@ async function getJson(url, init = {}) {
   }
   return r.json();
 }
-const headers = { "Content-Type": "application/json", "x-api-key": INTERNAL_API_KEY };
+const headers = {
+  "Content-Type": "application/json", "x-api-key": INTERNAL_API_KEY,
+  // The site shows people whether trades are really sent, and up to what size.
+  "x-checker-mode": LIVE ? "live" : "test", "x-checker-max-usd": String(cfg.maxTradeUsd),
+};
 const patch = (body) => getJson(`${API}/api/triggers`, { method: "PATCH", headers, body: JSON.stringify(body) });
 
 const api = {

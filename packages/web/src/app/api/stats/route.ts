@@ -222,6 +222,8 @@ export async function GET() {
         x402Count = x402Payments.count();
       } catch (e) {
         log.warn("stats", "x402 payment scan failed", { error: String(e) });
+        // Payments recorded by earlier scans still happened.
+        x402Count = x402Payments.count() || null;
       }
     }
 

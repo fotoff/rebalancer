@@ -30,9 +30,9 @@ function PriceChange({ value }: { value: number | null | undefined }) {
   if (value == null) return <span className="text-muted-foreground/50">—</span>;
   const color =
     value > 0
-      ? "text-emerald-600"
+      ? "text-positive"
       : value < 0
-        ? "text-red-600"
+        ? "text-destructive"
         : "text-muted-foreground";
   return (
     <span className={color}>
@@ -200,7 +200,7 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                 }}
                 className={`group flex cursor-pointer flex-col gap-2 rounded-lg border px-4 py-3 transition hover:shadow-md ${
                   isImbalanced
-                    ? "border-amber-200 bg-amber-50 hover:border-amber-300"
+                    ? "border-transparent bg-warning-soft hover:border-transparent"
                     : "border-border bg-card hover:border-primary/30"
                 }`}
               >
@@ -232,13 +232,13 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                 {(activeCount > 0 || firedCount > 0) && (
                   <div className="flex flex-wrap gap-1.5">
                     {activeCount > 0 && (
-                      <Badge variant="success" className="text-[10px]">
+                      <Badge variant="success" className="text-xs">
                         {activeCount} active{" "}
                         {activeCount === 1 ? "trigger" : "triggers"}
                       </Badge>
                     )}
                     {firedCount > 0 && (
-                      <Badge variant="info" className="text-[10px]">
+                      <Badge variant="info" className="text-xs">
                         {firedCount} fired
                       </Badge>
                     )}
@@ -274,7 +274,7 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                 {ratio > 0 && (
                   <div className="text-xs text-muted-foreground/70">
                     1 {sym1} ={" "}
-                    {ratio.toLocaleString(undefined, {
+                    {ratio.toLocaleString("en-US", {
                       maximumFractionDigits: ratio >= 1 ? 0 : 4,
                     })}{" "}
                     {sym2}
@@ -287,7 +287,7 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                     <div className="flex items-center justify-between">
                       <span className="text-foreground/80">
                         {sym1}:{" "}
-                        {walBal1.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+                        {walBal1.toLocaleString("en-US", { maximumFractionDigits: 4 })}
                       </span>
                       <span className="text-muted-foreground">
                         {pct1.toFixed(1)}%
@@ -299,8 +299,8 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                       </span>
                     </div>
                     {vBal1 > 0 && (
-                      <div className="pl-2 text-[10px] text-cyan-600">
-                        + {vBal1.toLocaleString(undefined, { maximumFractionDigits: 4 })} in vault
+                      <div className="pl-2 text-xs text-buy-ink">
+                        + {vBal1.toLocaleString("en-US", { maximumFractionDigits: 4 })} in vault
                       </div>
                     )}
                   </div>
@@ -308,7 +308,7 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                     <div className="flex items-center justify-between">
                       <span className="text-foreground/80">
                         {sym2}:{" "}
-                        {walBal2.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+                        {walBal2.toLocaleString("en-US", { maximumFractionDigits: 4 })}
                       </span>
                       <span className="text-muted-foreground">
                         {pct2.toFixed(1)}%
@@ -320,8 +320,8 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                       </span>
                     </div>
                     {vBal2 > 0 && (
-                      <div className="pl-2 text-[10px] text-cyan-600">
-                        + {vBal2.toLocaleString(undefined, { maximumFractionDigits: 4 })} in vault
+                      <div className="pl-2 text-xs text-buy-ink">
+                        + {vBal2.toLocaleString("en-US", { maximumFractionDigits: 4 })} in vault
                       </div>
                     )}
                   </div>
@@ -329,11 +329,11 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
                   {/* Balance bar */}
                   <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
-                      className="rounded-l-full bg-blue-500"
+                      className="rounded-l-full bg-buy-soft0"
                       style={{ width: `${pct1}%` }}
                     />
                     <div
-                      className="rounded-r-full bg-purple-500"
+                      className="rounded-r-full bg-buy-soft0"
                       style={{ width: `${pct2}%` }}
                     />
                   </div>
@@ -357,8 +357,8 @@ export function SavedPairs({ onSelectPair }: SavedPairsProps) {
 
                 {/* Imbalance warning */}
                 {isImbalanced && (
-                  <div className="mt-1 text-xs text-amber-600">
-                    ⚠ 24h spread: {diff24h.toFixed(1)}% — rebalancing recommended
+                  <div className="mt-1 text-xs text-warning">
+                    Moved {diff24h.toFixed(1)}% apart in 24h
                   </div>
                 )}
               </div>

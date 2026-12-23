@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { Shell } from "@/components/app/shell";
 import { formatUsd } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -8,7 +8,9 @@ export const metadata: Metadata = {
     "Live, verifiable protocol metrics for Rebalancer on Base: vaults deployed, TVL, and rebalance activity.",
 };
 
-export const revalidate = 60;
+// Rendered per request: at build time there is no API to ask, and the page
+// would be baked as "unavailable".
+export const dynamic = "force-dynamic";
 
 type Stats = {
   network?: string;
@@ -30,7 +32,7 @@ type Stats = {
 async function getStats(): Promise<Stats> {
   const base = process.env.INTERNAL_APP_URL || process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:3001";
   try {
-    const res = await fetch(`${base}/api/stats`, { next: { revalidate: 60 } });
+    const res = await fetch(`${base}/api/stats`, { cache: "no-store" });
     if (!res.ok) return { error: `HTTP ${res.status}` };
     return (await res.json()) as Stats;
   } catch (e) {
@@ -38,154 +40,55 @@ async function getStats(): Promise<Stats> {
   }
 }
 
-function Metric({
-  value,
-  label,
-  source,
-}: {
-  value: string;
-  label: string;
-  source?: string;
-}) {
+function Metric({ value, label, source }: { value: string; label: string; source?: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5 text-center">
-      <div className="text-3xl font-bold tracking-tight text-foreground">{value}</div>
-      <div className="mt-1 text-sm text-muted-foreground">{label}</div>
-      {source && (
-        <div className="mt-2 text-[10px] uppercase tracking-wide text-muted-foreground/60">
-          {source === "onchain"
-            ? "verifiable on-chain"
-            : source === "onchain-recent-window"
-              ? "on-chain, recent window"
-              : "execution log"}
-        </div>
-      )}
+    <div className="border-t border-border pt-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-4xl font-semibold tracking-tight">{value}</dd>
+      {source && value !== "—" && <dd className="mt-1 text-xs text-muted-foreground">{source.startsWith("onchain") ? "Read from the chain" : "From our log"}</dd>}
     </div>
   );
 }
 
+/** A number we could not read is not a zero. */
+const count = (n?: number | null) => (n == null ? "—" : n.toLocaleString("en-US"));
+
 export default async function StatsPage() {
   const s = await getStats();
-  const fmtUsd = (n?: number) =>
-    n == null
-      ? "—"
-      : formatUsd(n);
-
+  const src = s.sources ?? {};
+  const row = "flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3";
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="text-xl font-bold tracking-tight text-foreground">
-            Rebalancer
-          </Link>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Base Mainnet
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="mb-2 text-3xl font-bold tracking-tight text-foreground">
-          Protocol stats
-        </h1>
-        <p className="mb-8 text-muted-foreground">
-          Vaults and TVL are read directly from the factory contract on Base — anyone
-          can reproduce them. Activity counts come from our execution log.
-        </p>
-
-        {s.error ? (
-          <div className="rounded-lg border border-border p-6 text-sm text-muted-foreground">
-            Stats are temporarily unavailable.
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              <Metric
-                value={String(s.vaults ?? 0)}
-                label="Vaults deployed"
-                source={s.sources?.vaults}
-              />
-              <Metric
-                value={String(s.agentVaults ?? 0)}
-                label="Agent vaults"
-                source={s.sources?.agentVaults}
-              />
-              <Metric
-                value={String(s.x402Payments ?? 0)}
-                label="x402 signals sold"
-                source={s.sources?.x402Payments}
-              />
-              <Metric
-                value={fmtUsd(s.tvlUsd)}
-                label="Total value in vaults"
-                source={s.sources?.tvlUsd}
-              />
-              <Metric
-                value={String(s.rebalances ?? 0)}
-                label="Rebalances executed"
-                source={s.sources?.rebalances}
-              />
-              <Metric
-                value={String(s.activeUsers ?? 0)}
-                label="Active users"
-                source={s.sources?.activeUsers}
-              />
+    <Shell>
+      <h1 className="text-4xl font-semibold tracking-[-0.03em]">Stats</h1>
+      <p className="mt-3 max-w-[56ch] text-muted-foreground">
+        Vaults and their value are read from the contracts on Base, so anyone can check them.
+      </p>
+      {s.error ? (
+        <p className="mt-10 text-muted-foreground">Stats could not be loaded right now. Try again in a minute.</p>
+      ) : (
+        <>
+          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3">
+            <Metric value={s.tvlUsd == null ? "—" : formatUsd(s.tvlUsd)} label="Value in vaults" source={src.tvlUsd} />
+            <Metric value={count(s.vaults)} label="Personal vaults" source={src.vaults} />
+            <Metric value={count(s.agentVaults)} label="Agent vaults" source={src.agentVaults} />
+            <Metric value={count(s.activeUsers)} label="People with a vault" source={src.activeUsers} />
+            <Metric value={count(s.rebalances)} label="Automatic trades" source={src.rebalances} />
+            <Metric value={count(s.x402Payments)} label="Signals sold to agents" source={src.x402Payments} />
+          </dl>
+          <h2 className="mt-14 text-lg font-semibold">Check it yourself</h2>
+          <dl className="mt-2 divide-y divide-border text-sm">
+            <div className={row}>
+              <dt className="text-muted-foreground">Vault factory</dt>
+              <dd><a href={`https://basescan.org/address/${s.factory ?? ""}#code`} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-xs underline decoration-border underline-offset-4">{s.factory ?? "—"}</a></dd>
             </div>
-
-            <div className="mt-8 rounded-xl border border-border bg-card p-5">
-              <h2 className="mb-3 text-sm font-semibold text-foreground">
-                Verify it yourself
-              </h2>
-              <dl className="space-y-2 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Factory contract</dt>
-                  <dd>
-                    <a
-                      href={`https://basescan.org/address/${s.factory ?? ""}#code`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-all font-mono text-xs text-foreground hover:underline"
-                    >
-                      {s.factory ?? "—"}
-                    </a>
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Raw metrics (JSON)</dt>
-                  <dd>
-                    <a href="/api/stats" className="text-xs text-foreground hover:underline">
-                      /api/stats
-                    </a>
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Agent API (x402)</dt>
-                  <dd>
-                    <a
-                      href="/api/x402/manifest"
-                      className="text-xs text-foreground hover:underline"
-                    >
-                      /api/x402/manifest
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-              {s.updatedAt && (
-                <p className="mt-3 text-[10px] text-muted-foreground/70">
-                  Updated {new Date(s.updatedAt).toUTCString()} · cached 60s
-                </p>
-              )}
+            <div className={row}>
+              <dt className="text-muted-foreground">These numbers as JSON</dt>
+              <dd><a href="/api/stats" className="underline decoration-border underline-offset-4">/api/stats</a></dd>
             </div>
-          </>
-        )}
-
-        <p className="mt-8 text-center text-xs text-muted-foreground">
-          <Link href="/" className="hover:text-foreground hover:underline">
-            ← Back to app
-          </Link>
-        </p>
-      </main>
-    </div>
+          </dl>
+          {s.updatedAt && <p className="mt-4 text-xs text-muted-foreground">Updated {new Date(s.updatedAt).toUTCString()}</p>}
+        </>
+      )}
+    </Shell>
   );
 }

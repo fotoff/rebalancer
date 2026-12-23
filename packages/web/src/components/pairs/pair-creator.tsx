@@ -1,80 +1,49 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { TokenSelector } from "./token-selector";
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { Sentence, WordButton } from "@/components/app/sentence";
+import { TokenDialog } from "@/components/app/token-dialog";
 import { Button } from "@/components/ui/button";
+import { useTokenInfo } from "@/hooks/use-token-info";
+import { TOKENS } from "@/lib/constants";
 
-type PairCreatorProps = {
+export function PairCreator({ suggestedToken, onSuggestConsumed, onPairCreated }: {
   suggestedToken?: string | null;
   onSuggestConsumed?: () => void;
   onPairCreated: (token1: string, token2: string) => void;
-};
+}) {
+  const [pair, setPair] = useState<[string, string]>([TOKENS.WETH, TOKENS.USDC]);
+  const [picking, setPicking] = useState<0 | 1 | null>(null);
+  const { getSymbol } = useTokenInfo(pair);
 
-export function PairCreator({
-  suggestedToken,
-  onSuggestConsumed,
-  onPairCreated,
-}: PairCreatorProps) {
-  const [token1, setToken1] = useState<string | null>(null);
-  const [token2, setToken2] = useState<string | null>(null);
+  const put = (side: 0 | 1, address: string) =>
+    setPair(([a, b]) => {
+      const other = side === 0 ? b : a;
+      if (address.toLowerCase() === other.toLowerCase()) return [b, a];
+      return side === 0 ? [address, b] : [a, address];
+    });
 
   useEffect(() => {
-    if (suggestedToken && onSuggestConsumed) {
-      if (!token1) {
-        setToken1(suggestedToken);
-      } else if (!token2 && token1.toLowerCase() !== suggestedToken.toLowerCase()) {
-        setToken2(suggestedToken);
-      }
-      onSuggestConsumed();
-    }
-  }, [suggestedToken, onSuggestConsumed, token1, token2]);
-
-  const handleCreate = () => {
-    if (token1 && token2 && token1 !== token2) {
-      onPairCreated(token1, token2);
-    }
-  };
+    if (!suggestedToken) return;
+    put(0, suggestedToken);
+    onSuggestConsumed?.();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [suggestedToken, onSuggestConsumed]);
 
   return (
-    <Card>
-      <CardContent className="p-5">
-        <h2 className="mb-4 text-lg font-semibold text-foreground">
-          Create pair for tracking
-        </h2>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <label className="mb-2 block text-sm text-muted-foreground">
-              Token 1 (sell)
-            </label>
-            <TokenSelector
-              value={token1}
-              onChange={setToken1}
-              excludeAddress={token2 ?? undefined}
-            />
-          </div>
-          <div className="flex items-center justify-center text-2xl text-muted-foreground">
-            ⟷
-          </div>
-          <div className="flex-1">
-            <label className="mb-2 block text-sm text-muted-foreground">
-              Token 2 (buy)
-            </label>
-            <TokenSelector
-              value={token2}
-              onChange={setToken2}
-              excludeAddress={token1 ?? undefined}
-            />
-          </div>
-        </div>
-        <Button
-          onClick={handleCreate}
-          disabled={!token1 || !token2 || token1 === token2}
-          className="mt-4"
-        >
-          Create pair
-        </Button>
-      </CardContent>
-    </Card>
+    <section aria-label="Look at a pair" className="rounded-2xl bg-card p-5 sm:p-8">
+      <Sentence>
+        Show me{" "}
+        <WordButton tone="sell" label={`First token: ${getSymbol(pair[0])}`} onClick={() => setPicking(0)}>{getSymbol(pair[0])}</WordButton> against{" "}
+        <WordButton tone="buy" label={`Second token: ${getSymbol(pair[1])}`} onClick={() => setPicking(1)}>{getSymbol(pair[1])}</WordButton>.
+      </Sentence>
+      <Button className="mt-5" size="lg" onClick={() => onPairCreated(pair[0], pair[1])}>Open pair</Button>
+      <TokenDialog
+        open={picking != null}
+        onOpenChange={(o) => !o && setPicking(null)}
+        title="Choose a token"
+        onPick={(t) => picking != null && put(picking, t.address)}
+      />
+    </section>
   );
 }

@@ -25,8 +25,8 @@ const ACTION_CONFIG: Record<
 };
 
 const REGIME_CONFIG: Record<string, { label: string; color: string }> = {
-  MEAN_REVERSION: { label: "Mean Reversion", color: "text-purple-600" },
-  TREND: { label: "Trend", color: "text-amber-600" },
+  MEAN_REVERSION: { label: "Mean Reversion", color: "text-buy-ink" },
+  TREND: { label: "Trend", color: "text-warning" },
   NEUTRAL: { label: "Neutral", color: "text-muted-foreground" },
 };
 
@@ -35,9 +35,9 @@ function DivBadge({ value, label }: { value: number | null; label: string }) {
   const abs = Math.abs(value);
   const color =
     abs >= 8
-      ? "text-emerald-600"
+      ? "text-positive"
       : abs >= 3
-        ? "text-blue-600"
+        ? "text-buy-ink"
         : "text-muted-foreground";
   return (
     <span className={`text-xs ${color}`}>
@@ -51,7 +51,7 @@ function DivBadge({ value, label }: { value: number | null; label: string }) {
 function PriceChange({ value }: { value: number | null }) {
   if (value == null) return <span className="text-muted-foreground/50">—</span>;
   const color =
-    value > 0 ? "text-emerald-600" : value < 0 ? "text-red-600" : "text-muted-foreground";
+    value > 0 ? "text-positive" : value < 0 ? "text-destructive" : "text-muted-foreground";
   return (
     <span className={color}>
       {value > 0 ? "+" : ""}
@@ -130,7 +130,7 @@ export function PairSuggestions({ onCreatePair }: PairSuggestionsProps) {
         </div>
 
         {cacheAge != null && !loading && suggestions.length > 0 && (
-          <p className="mb-3 text-xs text-amber-600">
+          <p className="mb-3 text-xs text-warning">
             Saved scan from{" "}
             {cacheAge < 60_000
               ? "just now"
@@ -142,7 +142,7 @@ export function PairSuggestions({ onCreatePair }: PairSuggestionsProps) {
         )}
 
         {error && (
-          <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-600">
+          <div className="mb-3 rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-sm text-destructive">
             {error}
           </div>
         )}
@@ -219,8 +219,8 @@ function PairCard({
         isHold
           ? "border-border bg-card"
           : pair.action === "REBALANCE_NOW"
-            ? "border-emerald-200 bg-emerald-50"
-            : "border-blue-200 bg-blue-50"
+            ? "border-positive/30 bg-positive-soft"
+            : "border-buy bg-buy-soft"
       }`}
     >
       {/* Header */}
@@ -228,7 +228,7 @@ function PairCard({
         <span className="font-medium text-foreground">
           {pair.symbolA} / {pair.symbolB}
         </span>
-        <Badge variant={actionCfg.variant} className="text-[10px]">
+        <Badge variant={actionCfg.variant} className="text-xs">
           {actionCfg.label}
         </Badge>
       </div>
@@ -258,7 +258,7 @@ function PairCard({
       </div>
 
       {/* Rationale */}
-      <p className="text-[11px] text-muted-foreground">{pair.rationale}</p>
+      <p className="text-xs text-muted-foreground">{pair.rationale}</p>
 
       {/* Add pair button */}
       <Button

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Shell } from "@/components/app/shell";
 
 export const metadata: Metadata = {
   title: "For agents — Rebalancer",
@@ -16,7 +17,7 @@ const CONFIG_FACTORY =
 
 function Code({ children }: { children: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-muted/50">
+    <div className="overflow-x-auto rounded-xl bg-card">
       <pre className="p-4 text-xs leading-relaxed text-foreground">
         <code>{children}</code>
       </pre>
@@ -24,52 +25,27 @@ function Code({ children }: { children: string }) {
   );
 }
 
-function Section({
-  n,
-  title,
-  children,
-}: {
-  n: string;
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t border-border pt-10">
-      <div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {n}
-      </div>
-      <h2 className="mb-4 text-2xl font-bold tracking-tight text-foreground">
-        {title}
-      </h2>
-      <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-        {children}
-      </div>
+    <section>
+      <h2 className="mb-4 text-2xl font-semibold tracking-tight text-foreground">{title}</h2>
+      <div className="space-y-4 leading-relaxed text-muted-foreground">{children}</div>
     </section>
   );
 }
 
 export default function AgentsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <Link
-          href="/"
-          className="text-xs text-muted-foreground hover:text-foreground"
-        >
-          &larr; Rebalancer
-        </Link>
-
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-foreground">
-          For agents
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+    <Shell>
+        <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">For agents</h1>
+        <p className="mt-4 max-w-[56ch] leading-relaxed text-muted-foreground">
           Two things an autonomous agent needs that a human already has: a way to
           pay for data, and a way to trade without being handed someone&apos;s
           funds. Both are live on Base.
         </p>
 
-        <div className="mt-10 space-y-12">
-          <Section n="01" title="Buy a signal — x402, no signup">
+        <div className="mt-14 space-y-16">
+          <Section title="Buy a signal over x402, no signup">
             <p>
               Call the endpoint. You get{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">402</code>{" "}
@@ -133,14 +109,14 @@ export default function AgentsPage() {
             </p>
           </Section>
 
-          <Section n="02" title="Trade for a user — without custody">
+          <Section title="Trade for a user without custody">
             <p>
               A user deploys an <strong>AgentVault</strong> and grants you a
               narrow, revocable right to trade. You never hold their funds and
               have no path to withdraw them.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-border bg-card p-4">
+              <div className="rounded-xl bg-card p-4">
                 <div className="mb-1 text-xs font-medium text-foreground">
                   AgentVaultFactory
                 </div>
@@ -148,12 +124,12 @@ export default function AgentsPage() {
                   href={`https://basescan.org/address/${AGENT_FACTORY}#code`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                  className="break-all font-mono text-xs text-muted-foreground hover:text-foreground"
                 >
                   {AGENT_FACTORY}
                 </a>
               </div>
-              <div className="rounded-lg border border-border bg-card p-4">
+              <div className="rounded-xl bg-card p-4">
                 <div className="mb-1 text-xs font-medium text-foreground">
                   Config factory (routers, oracles)
                 </div>
@@ -161,7 +137,7 @@ export default function AgentsPage() {
                   href={`https://basescan.org/address/${CONFIG_FACTORY}#code`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                  className="break-all font-mono text-xs text-muted-foreground hover:text-foreground"
                 >
                   {CONFIG_FACTORY}
                 </a>
@@ -198,7 +174,7 @@ canTrade(agent, from, to, amountIn)
   // | "insufficient balance" | "notional too large" | "budget exceeded"`}</Code>
           </Section>
 
-          <Section n="03" title="What you cannot do (by construction)">
+          <Section title="What the contract does not let you do">
             <ul className="list-inside list-disc space-y-2">
               <li>
                 <strong className="text-foreground">Withdraw.</strong> Only the
@@ -231,7 +207,7 @@ canTrade(agent, from, to, amountIn)
             </ul>
           </Section>
 
-          <Section n="04" title="ABI & source">
+          <Section title="ABI & source">
             <p>
               Both contracts are verified on BaseScan — read the source and copy
               the ABI directly from the explorer, or from the{" "}
@@ -253,34 +229,6 @@ canTrade(agent, from, to, amountIn)
           </Section>
         </div>
 
-        <footer className="mt-16 border-t border-border pt-6 text-xs text-muted-foreground">
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <Link href="/" className="hover:text-foreground">
-              Home
-            </Link>
-            <span>&middot;</span>
-            <Link href="/stats" className="hover:text-foreground">
-              Live stats
-            </Link>
-            <span>&middot;</span>
-            <a
-              href="/api/x402/manifest"
-              className="hover:text-foreground"
-            >
-              Manifest
-            </a>
-            <span>&middot;</span>
-            <a
-              href="https://github.com/fotoff/rebalancer"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-foreground"
-            >
-              GitHub
-            </a>
-          </div>
-        </footer>
-      </main>
-    </div>
+    </Shell>
   );
 }

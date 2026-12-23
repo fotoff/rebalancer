@@ -138,7 +138,7 @@ export function TokenCardActions({
 
       {tab !== "swap" ? (
         <div className="space-y-2">
-          <div className="flex justify-between text-[11px] text-muted-foreground">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <button onClick={() => setAmount(vaultStr)} className="hover:text-foreground hover:underline">
               Vault: {vaultStr}
             </button>
@@ -157,7 +157,7 @@ export function TokenCardActions({
             <button
               type="button"
               onClick={() => setAmount(tab === "deposit" ? walletStr : vaultStr)}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground hover:bg-secondary/80"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80"
             >
               Max
             </button>
@@ -166,7 +166,7 @@ export function TokenCardActions({
             {busy ? "…" : tab === "deposit" ? `Deposit ${token.symbol}` : `Withdraw ${token.symbol}`}
           </Button>
           {msg && (
-            <p className={`break-words text-[11px] ${msg.type === "ok" ? "text-primary" : "text-destructive"}`}>
+            <p className={`break-words text-xs ${msg.type === "ok" ? "text-primary" : "text-destructive"}`}>
               {msg.text}
             </p>
           )}

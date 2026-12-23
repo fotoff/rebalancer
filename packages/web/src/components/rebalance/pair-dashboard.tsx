@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useAccount, useBalance, useReadContracts } from "wagmi";
 import { formatUnits } from "viem";
 import { erc20Abi } from "viem";
@@ -14,14 +15,14 @@ import { useVaultBalances } from "@/hooks/use-vault-balances";
 import { useUserVault } from "@/hooks/use-user-vault";
 import { TOKENS } from "@/lib/constants";
 import { Card, CardContent } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DirectionToggle } from "./direction-toggle";
-import { TriggerForm } from "./trigger-form";
 import { TokenCardActions } from "./token-card-actions";
 import { PairAnalytics } from "./pair-analytics";
 import { PriceChart } from "./price-chart";
 import { AiAdvisor } from "./ai-advisor";
 import { formatUsd } from "@/lib/utils";
+import { DEFAULT_DRAFT, withTokens } from "@/lib/rule";
+import { Button } from "@/components/ui/button";
 
 /* ---------- Price change badge (like on portfolio page) ---------- */
 function PriceChangeBadge({
@@ -37,8 +38,8 @@ function PriceChangeBadge({
   const color = isZero
     ? "text-muted-foreground"
     : isPositive
-      ? "text-emerald-600"
-      : "text-red-600";
+      ? "text-positive"
+      : "text-destructive";
   return (
     <span className={`text-xs ${color}`}>
       {label}:{" "}
@@ -168,6 +169,15 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
   const pct1 = totalUsd > 0 ? (usd1 / totalUsd) * 100 : 0;
   const pct2 = totalUsd > 0 ? (usd2 / totalUsd) * 100 : 0;
 
+  const router = useRouter();
+  function makeRule() {
+    const a = { address: token1 as `0x${string}`, symbol: sym1, decimals: dec1 };
+    const b = { address: token2 as `0x${string}`, symbol: sym2, decimals: dec2 };
+    const draft = direction === "1to2" ? withTokens(DEFAULT_DRAFT, a, b) : withTokens(DEFAULT_DRAFT, b, a);
+    sessionStorage.setItem("rule-draft", JSON.stringify(draft));
+    router.push("/");
+  }
+
   // Ratio follows the current direction: "1 fromSym = X toSym"
   const displayRatio =
     direction === "1to2"
@@ -180,13 +190,13 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
         onClick={onBack}
         className="text-sm text-muted-foreground hover:text-foreground"
       >
-        ← Back to pairs
+        ← All tools
       </button>
 
       <Card>
         <CardContent className="p-4">
           <h2 className="mb-4 text-lg font-semibold text-foreground">
-            Pair: {sym1} ⟷ {sym2}
+            {sym1} and {sym2}
           </h2>
 
           {/* Direction toggle (single button) + ratio */}
@@ -222,22 +232,22 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
                     <>
                       {isWeth1 ? (
                         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-                          <p>ETH: {nativeEth.toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
-                          <p>WETH: {bal1Num.toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
+                          <p>ETH: {nativeEth.toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
+                          <p>WETH: {bal1Num.toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
                           {vaultBal1 > 0 && (
-                            <p className="text-cyan-600">
-                              Vault: {vaultBal1.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            <p className="text-buy-ink">
+                              Vault: {vaultBal1.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                             </p>
                           )}
                         </div>
                       ) : (
                         <div className="mt-3 space-y-1">
                           <p className="text-sm text-muted-foreground">
-                            Wallet: {bal1Num.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            Wallet: {bal1Num.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                           </p>
                           {vaultBal1 > 0 && (
-                            <p className="text-sm text-cyan-600">
-                              Vault: {vaultBal1.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            <p className="text-sm text-buy-ink">
+                              Vault: {vaultBal1.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                             </p>
                           )}
                         </div>
@@ -314,22 +324,22 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
                     <>
                       {isWeth2 ? (
                         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-                          <p>ETH: {nativeEth.toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
-                          <p>WETH: {bal2Num.toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
+                          <p>ETH: {nativeEth.toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
+                          <p>WETH: {bal2Num.toLocaleString("en-US", { maximumFractionDigits: 6 })}</p>
                           {vaultBal2 > 0 && (
-                            <p className="text-cyan-600">
-                              Vault: {vaultBal2.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            <p className="text-buy-ink">
+                              Vault: {vaultBal2.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                             </p>
                           )}
                         </div>
                       ) : (
                         <div className="mt-3 space-y-1">
                           <p className="text-sm text-muted-foreground">
-                            Wallet: {bal2Num.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            Wallet: {bal2Num.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                           </p>
                           {vaultBal2 > 0 && (
-                            <p className="text-sm text-cyan-600">
-                              Vault: {vaultBal2.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                            <p className="text-sm text-buy-ink">
+                              Vault: {vaultBal2.toLocaleString("en-US", { maximumFractionDigits: 6 })}
                             </p>
                           )}
                         </div>
@@ -402,11 +412,11 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
                 </div>
                 <div className="flex h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="bg-primary transition-all duration-500"
+                    className="bg-sell transition-all duration-500"
                     style={{ width: `${pct1}%` }}
                   />
                   <div
-                    className="bg-[#d48beb] transition-all duration-500"
+                    className="bg-buy transition-all duration-500"
                     style={{ width: `${pct2}%` }}
                   />
                 </div>
@@ -416,14 +426,10 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
             {/* Price chart */}
             <PriceChart token1={token1} token2={token2} symbol1={sym1} symbol2={sym2} />
 
-            {/* WETH warning — moved to bottom of the pair block */}
             {hasWethInPair && (
-              <Alert className="border-amber-200 bg-amber-50">
-                <AlertDescription className="text-sm text-amber-600">
-                  For swapping you need <strong>WETH</strong>. If you only have
-                  ETH — it will be wrapped to WETH when you tap Rebalance.
-                </AlertDescription>
-              </Alert>
+              <p className="text-sm text-muted-foreground">
+                Swaps use WETH. If you only have ETH, it is wrapped on the way.
+              </p>
             )}
           </div>
         </CardContent>
@@ -440,28 +446,18 @@ export function PairDashboard({ token1, token2, onBack }: PairDashboardProps) {
         vaultBal1={vaultBal1}
         vaultBal2={vaultBal2}
         onTriggersCreated={() => {
-          queryClient.invalidateQueries({ queryKey: ["triggers", address, sortedPairId] });
+          queryClient.invalidateQueries({ queryKey: ["triggers", address] });
         }}
       />
 
-      <TriggerForm
-        token1={token1}
-        token2={token2}
-        fromToken={fromToken}
-        toToken={toToken}
-        fromSym={fromSym}
-        toSym={toSym}
-        sym1={sym1}
-        sym2={sym2}
-        dec1={dec1}
-        dec2={dec2}
-        price1={p1}
-        price2={p2}
-        ratio={ratio}
-        direction={direction}
-        onDirectionChange={setDirection}
-        fromBalance={direction === "1to2" ? vaultBal1 : vaultBal2}
-      />
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <p className="text-sm text-muted-foreground">
+            Want this swap to happen by itself at a price you choose?
+          </p>
+          <Button onClick={makeRule}>Make a rule for {fromSym} → {toSym}</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

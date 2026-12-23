@@ -325,8 +325,8 @@ export function ManualRebalance({
           )}
         </p>
         {needsWrap && (
-          <Alert className="border-amber-200 bg-amber-50">
-            <AlertDescription className="text-sm text-amber-600">
+          <Alert className="border-transparent bg-warning-soft">
+            <AlertDescription className="text-sm text-warning">
               You have native ETH. It will be wrapped to WETH first, then
               the swap will execute.
             </AlertDescription>
@@ -352,7 +352,7 @@ export function ManualRebalance({
             ) : outFormatted ? (
               <>
                 ≈ {amountNum.toFixed(2)} {fromSym} → ≈{" "}
-                {Number(outFormatted).toLocaleString(undefined, {
+                {Number(outFormatted).toLocaleString("en-US", {
                   maximumFractionDigits: 6,
                 })}{" "}
                 {toSym}
@@ -366,7 +366,7 @@ export function ManualRebalance({
             ) : (
               <>
                 ≈ {amountNum.toFixed(2)} {fromSym} → ≈{" "}
-                {estimatedOut.toLocaleString(undefined, {
+                {estimatedOut.toLocaleString("en-US", {
                   maximumFractionDigits: 6,
                 })}{" "}
                 {toSym}
@@ -384,10 +384,10 @@ export function ManualRebalance({
                 Not enough {fromSym} in wallet
               </p>
               <p className="mt-1 text-xs">
-                In wallet: {walletBalanceNum.toLocaleString(undefined, { maximumFractionDigits: 6 })} {fromSym}
+                In wallet: {walletBalanceNum.toLocaleString("en-US", { maximumFractionDigits: 6 })} {fromSym}
                 {hasVaultBalance && (
                   <>
-                    {" "}· In Vault: {vaultBalanceNum.toLocaleString(undefined, { maximumFractionDigits: 6 })} {fromSym}
+                    {" "}· In Vault: {vaultBalanceNum.toLocaleString("en-US", { maximumFractionDigits: 6 })} {fromSym}
                   </>
                 )}
               </p>
@@ -418,8 +418,8 @@ export function ManualRebalance({
           !quote &&
           !quoteLoading &&
           !error && (
-            <Alert className="border-amber-200 bg-amber-50">
-              <AlertDescription className="text-sm text-amber-600">
+            <Alert className="border-transparent bg-warning-soft">
+              <AlertDescription className="text-sm text-warning">
                 Route not found. Possibly insufficient
                 liquidity for this pair.
               </AlertDescription>

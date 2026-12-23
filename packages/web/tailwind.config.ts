@@ -4,7 +4,7 @@ import type { Config } from "tailwindcss";
 const oklchVar = (name: string) => `oklch(var(${name}) / <alpha-value>)`;
 
 const config: Config = {
-  darkMode: ["class"],
+  darkMode: "media",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -46,32 +46,33 @@ const config: Config = {
           DEFAULT: oklchVar("--card"),
           foreground: oklchVar("--card-foreground"),
         },
-        chart: {
-          1: oklchVar("--chart-1"),
-          2: oklchVar("--chart-2"),
-          3: oklchVar("--chart-3"),
-          4: oklchVar("--chart-4"),
-          5: oklchVar("--chart-5"),
+        sell: {
+          DEFAULT: oklchVar("--sell"),
+          soft: oklchVar("--sell-soft"),
+          ink: oklchVar("--sell-ink"),
         },
+        buy: {
+          DEFAULT: oklchVar("--buy"),
+          soft: oklchVar("--buy-soft"),
+          ink: oklchVar("--buy-ink"),
+        },
+        positive: {
+          DEFAULT: oklchVar("--positive"),
+          soft: oklchVar("--positive-soft"),
+        },
+        warning: {
+          DEFAULT: oklchVar("--warning"),
+          soft: oklchVar("--warning-soft"),
+        },
+      },
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: {
+        xl: "calc(var(--radius) + 6px)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        md: "calc(var(--radius) - 3px)",
+        sm: "calc(var(--radius) - 6px)",
       },
     },
   },

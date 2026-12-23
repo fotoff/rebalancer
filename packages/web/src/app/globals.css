@@ -3,77 +3,157 @@
 @tailwind utilities;
 
 /*
- * shadcn/ui "neutral" palette in OKLCH.
- * Values are stored as raw OKLCH components (no oklch() wrapper) so Tailwind v3
- * can inject <alpha-value> for opacity modifiers (bg-primary/10, bg-muted/50, …).
- * The oklch() wrapper lives in tailwind.config.ts.
+ * Raw OKLCH components (no wrapper) so Tailwind can inject <alpha-value>.
+ * The wrapper lives in tailwind.config.ts.
+ *
+ * Two colours carry meaning everywhere: --sell (amber) is the token that leaves,
+ * --buy (Base blue) is the token that arrives. Nothing else may use them.
  */
 @layer base {
   :root {
-    --background: 1 0 0;
-    --foreground: 0.145 0 0;
+    color-scheme: light dark;
+    --background: 0.974 0.003 255;
+    --foreground: 0.21 0.022 262;
     --card: 1 0 0;
-    --card-foreground: 0.145 0 0;
+    --card-foreground: 0.21 0.022 262;
     --popover: 1 0 0;
-    --popover-foreground: 0.145 0 0;
-    --primary: 0.205 0 0;
-    --primary-foreground: 0.985 0 0;
-    --secondary: 0.97 0 0;
-    --secondary-foreground: 0.205 0 0;
-    --muted: 0.97 0 0;
-    --muted-foreground: 0.556 0 0;
-    --accent: 0.97 0 0;
-    --accent-foreground: 0.205 0 0;
-    --destructive: 0.577 0.245 27.325;
-    --destructive-foreground: 0.985 0 0;
-    --border: 0.922 0 0;
-    --input: 0.922 0 0;
-    --ring: 0.708 0 0;
-    --chart-1: 0.87 0 0;
-    --chart-2: 0.556 0 0;
-    --chart-3: 0.439 0 0;
-    --chart-4: 0.371 0 0;
-    --chart-5: 0.269 0 0;
-    --radius: 0.625rem;
+    --popover-foreground: 0.21 0.022 262;
+    --primary: 0.52 0.235 262;
+    --primary-foreground: 1 0 0;
+    --secondary: 0.94 0.006 255;
+    --secondary-foreground: 0.21 0.022 262;
+    --muted: 0.955 0.004 255;
+    --muted-foreground: 0.49 0.018 260;
+    --accent: 0.94 0.006 255;
+    --accent-foreground: 0.21 0.022 262;
+    --destructive: 0.54 0.2 25;
+    --destructive-foreground: 1 0 0;
+    --border: 0.905 0.006 255;
+    --input: 0.86 0.01 255;
+    --ring: 0.52 0.235 262;
+    --sell: 0.76 0.155 68;
+    --sell-soft: 0.95 0.045 80;
+    --sell-ink: 0.45 0.105 58;
+    --buy: 0.52 0.235 262;
+    --buy-soft: 0.945 0.03 262;
+    --buy-ink: 0.47 0.22 262;
+    --positive: 0.5 0.125 155;
+    --positive-soft: 0.95 0.04 155;
+    --warning: 0.48 0.1 65;
+    --warning-soft: 0.96 0.04 85;
+    --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 0.145 0 0;
-    --foreground: 0.985 0 0;
-    --card: 0.205 0 0;
-    --card-foreground: 0.985 0 0;
-    --popover: 0.205 0 0;
-    --popover-foreground: 0.985 0 0;
-    --primary: 0.922 0 0;
-    --primary-foreground: 0.205 0 0;
-    --secondary: 0.269 0 0;
-    --secondary-foreground: 0.985 0 0;
-    --muted: 0.269 0 0;
-    --muted-foreground: 0.708 0 0;
-    --accent: 0.269 0 0;
-    --accent-foreground: 0.985 0 0;
-    --destructive: 0.704 0.191 22.216;
-    --destructive-foreground: 0.985 0 0;
-    /* Dark border/input are subtle near-white in shadcn (oklch(1 0 0 / 10%));
-       stored opaque here so alpha modifiers still resolve. */
-    --border: 0.275 0 0;
-    --input: 0.325 0 0;
-    --ring: 0.556 0 0;
-    --chart-1: 0.87 0 0;
-    --chart-2: 0.556 0 0;
-    --chart-3: 0.439 0 0;
-    --chart-4: 0.371 0 0;
-    --chart-5: 0.269 0 0;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 0.17 0.012 262;
+      --foreground: 0.96 0.004 255;
+      --card: 0.215 0.014 262;
+      --card-foreground: 0.96 0.004 255;
+      --popover: 0.24 0.015 262;
+      --popover-foreground: 0.96 0.004 255;
+      --primary: 0.6 0.205 262;
+      --primary-foreground: 1 0 0;
+      --secondary: 0.285 0.016 262;
+      --secondary-foreground: 0.96 0.004 255;
+      --muted: 0.26 0.014 262;
+      --muted-foreground: 0.73 0.015 260;
+      --accent: 0.3 0.016 262;
+      --accent-foreground: 0.96 0.004 255;
+      --destructive: 0.7 0.17 22;
+      --destructive-foreground: 0.17 0.012 262;
+      --border: 0.31 0.014 262;
+      --input: 0.38 0.016 262;
+      --ring: 0.68 0.17 262;
+      --sell: 0.78 0.145 70;
+      --sell-soft: 0.32 0.05 68;
+      --sell-ink: 0.86 0.11 78;
+      --buy: 0.62 0.2 262;
+      --buy-soft: 0.31 0.075 262;
+      --buy-ink: 0.81 0.1 262;
+      --positive: 0.78 0.14 155;
+      --positive-soft: 0.3 0.05 155;
+      --warning: 0.84 0.11 80;
+      --warning-soft: 0.3 0.045 75;
+    }
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-foreground font-sans;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A word in a sentence that can be changed. */
+  .chip {
+    @apply inline-flex items-baseline gap-[0.18em] rounded-[0.28em] px-[0.26em] align-baseline leading-[1.3] transition-colors;
+    background: oklch(var(--muted));
+    box-decoration-break: clone;
+  }
+  .chip:hover,
+  .chip:focus-within {
+    background: oklch(var(--accent));
+  }
+  .chip-sell {
+    background: oklch(var(--sell-soft));
+    color: oklch(var(--sell-ink));
+  }
+  .chip-buy {
+    background: oklch(var(--buy-soft));
+    color: oklch(var(--buy-ink));
+  }
+  .chip-sell:hover,
+  .chip-buy:hover {
+    filter: brightness(0.97);
+  }
+  .chip input {
+    field-sizing: content;
+    min-width: 1ch;
+    @apply bg-transparent text-inherit outline-none placeholder:text-muted-foreground;
+  }
+
+  /* The share of the vault that changes hands. */
+  .stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      oklch(var(--sell)) 0 5px,
+      oklch(var(--buy)) 5px 10px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
