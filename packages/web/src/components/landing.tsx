@@ -54,13 +54,13 @@ const FEATURES = [
   },
   {
     icon: "🤖",
-    title: "AI-Powered Signals",
-    desc: "The built-in AI Advisor scans your wallet, analyzing price divergence, regime, and expected edge to recommend when and how to rebalance.",
+    title: "Built-in Advisor",
+    desc: "The advisor scans your wallet for tokens that drifted apart and tells you when a rebalance is worth considering, and when it is not.",
   },
   {
     icon: "🧪",
-    title: "Backtested, Not Guessed",
-    desc: "Every pair is tested on real price history: cointegration, spread z-score and half-life — plus a fee-aware backtest showing whether rebalancing actually beat holding.",
+    title: "Measured, Not Guessed",
+    desc: "Before suggesting a trade, the advisor replays the same rule on that pair's last few weeks of prices, after estimated costs. If it did not beat holding, you are told to hold.",
   },
   {
     icon: "🔌",
@@ -132,7 +132,7 @@ export function Landing() {
 
           <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground">
             Non-custodial token rebalancing on Base — and a safe execution layer for
-            trading agents. Backtested signals, on-chain price bounds, and
+            trading agents. Signals checked against price history, on-chain price bounds, and
             revocable per-agent limits. Your keys, always.
           </p>
 
@@ -265,14 +265,14 @@ export function Landing() {
               </h3>
             </div>
             <p className="mb-6 max-w-2xl text-muted-foreground">
-              The AI engine analyzes real-time price data from DexScreener,
-              historical trends from CoinGecko, and momentum signals — then
-              delivers actionable recommendations with full transparency.
+              The advisor compares live prices from DexScreener with hourly
+              history from DefiLlama, and shows you the evidence behind every
+              answer, including how often the same move failed to pay.
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               {[
-                { title: "Price Divergence", desc: "Detects when one token outperforms the other and calculates optimal rebalance timing." },
-                { title: "Risk Guardrails", desc: "Every recommendation passes slippage, gas, liquidity, and edge checks before reaching you." },
+                { title: "Price Divergence", desc: "Spots when one token has outrun the other by 3% or more in a day." },
+                { title: "Evidence First", desc: "A trade is suggested only if the same rule beat holding on this pair, after costs, by more than the noise." },
                 { title: "Clear Explanations", desc: "Each signal comes with a plain-language rationale, so you always know why a move is suggested." },
               ].map((item) => (
                 <div key={item.title} className="rounded-lg bg-background p-4 shadow-sm">
@@ -306,7 +306,7 @@ export function Landing() {
               {[
                 {
                   title: "Pay-per-call signals",
-                  desc: "POST /api/x402/signal returns HTTP 402, the agent pays $0.01 USDC via x402, and gets a rebalancing decision back. No account, no key.",
+                  desc: "POST /api/x402/signal returns HTTP 402, the agent pays $0.01 USDC via x402, and gets back what to sell, how much, and the evidence. A free probe says whether there is anything to buy. No account, no key.",
                 },
                 {
                   title: "Discoverable",

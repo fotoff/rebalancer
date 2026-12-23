@@ -28,7 +28,7 @@ type Stats = {
 };
 
 async function getStats(): Promise<Stats> {
-  const base = process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:3001";
+  const base = process.env.INTERNAL_APP_URL || process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:3001";
   try {
     const res = await fetch(`${base}/api/stats`, { next: { revalidate: 60 } });
     if (!res.ok) return { error: `HTTP ${res.status}` };

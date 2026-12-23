@@ -83,35 +83,45 @@ export default function AgentsPage() {
        "tokenB":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}'
 # -> HTTP/1.1 402 Payment Required`}</Code>
             <p>
-              Response shape:{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+              You get <code className="rounded bg-muted px-1 py-0.5 text-xs">
                 action
-              </code>{" "}
-              (HOLD | REBALANCE_NOW | SUGGEST_TRIGGERS),{" "}
+              </code> (HOLD or REBALANCE_NOW),{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                regime
-              </code>{" "}
-              (MEAN_REVERSION | TREND | NEUTRAL),{" "}
+                trade
+              </code> with the token to sell, the token to
+              buy and the share, and{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                expected_edge_bps
-              </code>
-              ,{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                cost_bps
-              </code>
-              ,{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                rationale
-              </code>
-              ,{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                suggested_triggers
-              </code>
-              . Signals come from cointegration, spread z-score and OU half-life
-              on real OHLCV, plus a fee-aware backtest against simply holding —
-              the endpoint will tell you to do nothing when that is the right
-              answer.
+                history
+              </code>: how this rule did on this pair.
             </p>
+            <p>
+              The rule is simple and stated in full. When one token has outrun
+              the other by 3% or more in 24 hours, sell part of the leader into
+              the laggard and hold for a day. Before proposing that, we replay it
+              on up to 41 days of the pair&apos;s hourly prices, less an
+              estimated 45 bps per trade. If it did not beat holding by more than
+              the noise, or happened fewer than five times, the answer is HOLD.
+              Cointegration, spread z-score and half-life come along as context;
+              they do not drive the decision.
+            </p>
+            <p>
+              A proposed trade can also carry a{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                review
+              </code> from a Claude model, which may veto it
+              but cannot create one. The field is null when no review was made. A
+              few weeks of history is thin evidence, so treat a signal as an
+              input, not a promise.
+            </p>
+            <p>
+              Ask for free first: the probe says whether there is a trade to buy,
+              and the paid answer is the same computation.
+            </p>
+            <Code>{`curl -X POST https://tokenrebalancer.com/api/x402/probe \\
+  -H 'content-type: application/json' \\
+  -d '{"tokenA":"0x4200000000000000000000000000000000000006",
+       "tokenB":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}'
+# -> {"signal": false, ...}`}</Code>
             <p>
               Machine-readable discovery (free):{" "}
               <a

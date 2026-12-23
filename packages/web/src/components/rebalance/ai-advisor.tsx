@@ -199,21 +199,44 @@ export function AiAdvisor({
 
             {/* Key metrics */}
             <div className="flex flex-wrap gap-3 text-xs">
-              <MetricBadge
-                label="Edge"
-                value={`${rec.expected.expected_edge_bps >= 0 ? "+" : ""}${rec.expected.expected_edge_bps.toFixed(0)} bps`}
-                positive={rec.expected.expected_edge_bps > 0}
-              />
-              <MetricBadge
-                label="Cost"
-                value={`${rec.expected.cost_bps.toFixed(0)} bps`}
-              />
-              <MetricBadge
-                label="pWin"
-                value={`${(rec.expected.p_win * 100).toFixed(0)}%`}
-                positive={rec.expected.p_win >= 0.55}
-              />
+              {rec.expected.expected_edge_bps != null && rec.expected.p_win != null && (
+                <>
+                  <MetricBadge
+                    label="Avg past result"
+                    value={`${rec.expected.expected_edge_bps >= 0 ? "+" : ""}${rec.expected.expected_edge_bps.toFixed(0)} bps`}
+                    positive={rec.expected.expected_edge_bps > 0}
+                  />
+                  <MetricBadge
+                    label="Beat holding"
+                    value={`${Math.round(rec.expected.p_win * rec.expected.occurrences)} of ${rec.expected.occurrences}`}
+                    positive={rec.expected.p_win >= 0.5}
+                  />
+                </>
+              )}
+              {rec.expected.cost_bps > 0 && (
+                <MetricBadge
+                  label="Est. cost"
+                  value={`${rec.expected.cost_bps.toFixed(0)} bps`}
+                />
+              )}
             </div>
+            {rec.expected.occurrences > 0 && (
+              <p className="text-xs text-muted-foreground/70">
+                Same rule replayed on this pair over the last{" "}
+                {rec.expected.history_days} days, after estimated cost. Past
+                results do not predict future ones.
+              </p>
+            )}
+            {rec.ai_review && rec.ai_review.risks.length > 0 && (
+              <div className="text-xs text-muted-foreground">
+                <p className="font-medium">Risks noted by Claude:</p>
+                <ul className="list-disc pl-4">
+                  {rec.ai_review.risks.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Policy warnings/blocks */}
             {rec.policy.violations.length > 0 && (

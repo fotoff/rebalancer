@@ -263,7 +263,8 @@ UserVault, существующие пользователи не затрону
 
 | Эндпоинт | Цена | Описание |
 |----------|------|----------|
-| `POST /api/x402/signal` | $0.01 USDC | AI-сигнал по паре. Ответ `HTTP 402` → оплата → сигнал |
+| `POST /api/x402/signal` | $0.01 USDC | Сигнал по паре: правило «расхождение ≥3% за 24ч», проверенное на истории этой пары. Ответ `HTTP 402` → оплата → сигнал |
+| `POST /api/x402/probe` | бесплатно | есть ли сейчас сделка по паре (тот же расчёт, что в платном ответе) |
 | `GET /api/x402/manifest` | бесплатно | discovery: список платных эндпоинтов и схемы |
 | `GET /api/stats` | бесплатно | публичные метрики (vaults/TVL — on-chain) |
 
@@ -303,7 +304,7 @@ UserVault, существующие пользователи не затрону
 | Компрометация ключа оператора | митигировано | ограничено slippage + cooldown 300с; кража невозможна |
 | ETH, присланный через `selfdestruct`, застрянет | ⚠ низкий | добавить `rescueETH` при следующем редеплое |
 | API без SIWE | ⚠ частично | чтение чужих данных; добавить Sign-In with Ethereum |
-| 7 устаревших тестов ai-advisor (под v1 signal API) | ⚠ косметика | переписать под v2 или удалить |
+| 7 устаревших тестов ai-advisor (под v1 signal API) | ✅ 2026-12-23 | переписаны |
 
 ## Инфраструктура
 
@@ -379,7 +380,7 @@ rebalancer/
 │   │   │   ├── features/             # Feature engineering (zscore, vol, momentum)
 │   │   │   ├── signals/              # Signal engine (regime, sizing, triggers)
 │   │   │   ├── policy/               # Guardrails (9 rules)
-│   │   │   ├── llm/                  # LLM explanations (OpenAI + fallback)
+│   │   │   ├── llm/                  # Claude: проверка предложенной сделки (может отклонить)
 │   │   │   ├── output/               # Recommendation builder
 │   │   │   ├── models/               # Pydantic models
 │   │   │   └── routers/              # API endpoints
@@ -437,7 +438,7 @@ rebalancer/
 - [x] Feature engineering: zscore, volatility, momentum, correlation, cost
 - [x] Signal engine: MEAN_REVERSION / TREND / NEUTRAL → HOLD / REBALANCE_NOW / SUGGEST_TRIGGERS
 - [x] Policy engine: 9 guardrail правил (slippage, gas, edge, cooldown и др.)
-- [x] LLM Layer: OpenAI gpt-4o-mini для объяснений + fallback шаблоны
+- [x] LLM Layer: Claude проверяет предложенную сделку и может её отклонить; числа считает `signals/study.py`
 - [x] Интеграция: Next.js proxy routes + HMAC auth + SQLite хранение
 - [x] UI: карточка AI Advisor в pair-dashboard, создание триггеров по рекомендации
 - [x] Тесты: features, signals, policy, output, API

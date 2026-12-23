@@ -3,7 +3,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rebalancer — AI-Powered Token Rebalancing on Base",
+  title: "Rebalancer — Non-Custodial Token Rebalancing on Base",
   description:
     "Automatic non-custodial token rebalancing on Base L2. AI advisor, smart triggers, real-time price monitoring. Set and forget.",
   other: {

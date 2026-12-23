@@ -1,6 +1,6 @@
 # Rebalancer
 
-**AI-powered non-custodial token rebalancing on Base L2.**
+**Non-custodial token rebalancing on Base L2.**
 
 Rebalancer automatically monitors token pairs and executes rebalancing swaps when price conditions are met — keeping your portfolio balanced while you stay in full control of your funds.
 
@@ -8,7 +8,7 @@ Rebalancer automatically monitors token pairs and executes rebalancing swaps whe
 
 - **Non-Custodial Vault** — Your tokens are held in a smart contract you control. No third-party access.
 - **Smart Triggers** — Set ratio-based, price-based, or trend-guarded triggers. The system monitors 24/7 and executes when conditions are met.
-- **AI Advisor** — Built-in AI analyzes price divergence, volatility trends, and social sentiment to recommend optimal rebalancing actions.
+- **Advisor** — When two tokens drift apart, replays the same rebalance on that pair's recent price history, net of estimated costs, and suggests it only if it beat holding. A Claude model can review a proposed trade and veto it.
 - **Best DEX Routing** — Swaps are executed via [LI.FI](https://li.fi) aggregator for optimal rates across multiple DEXes.
 - **Base L2** — Built on Base for fast, cheap transactions with sub-cent gas fees.
 - **Policy Guardrails** — Built-in safety checks: max slippage, minimum edge, cooldowns, and liquidity verification.
@@ -22,7 +22,7 @@ packages/
 └── contracts/        # Solidity smart contracts (RebalancerVault V3)
 ```
 
-> **AI Advisor** — a proprietary Python/FastAPI service that powers the AI recommendations. Not included in this repository.
+> **AI Advisor** — a proprietary Python/FastAPI service behind the recommendations. Not included in this repository.
 
 ### Tech Stack
 

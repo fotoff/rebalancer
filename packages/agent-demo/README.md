@@ -55,9 +55,12 @@ Start there.
    is permitted right now. Cheaper than a reverted transaction, and it answers
    with a reason: `not permitted`, `expired`, `cooldown`, `budget exceeded`,
    `notional too large`, `insufficient balance`, `protocol paused`.
-2. **Signal** — `POST /api/x402/signal` with `--pay`, otherwise the free
-   `/api/ai/analyze-pair`. Both are backed by the same analysis: cointegration,
-   spread z-score, OU half-life, and a fee-aware backtest against holding.
+2. **Signal** — with `--pay`, first the free `POST /api/x402/probe`; only if it
+   says there is a trade, `POST /api/x402/signal` ($0.01). The paid signal replays
+   a 24h-divergence rule on the pair's own recent history and names the token to
+   sell. The agent trades only if that is its `FROM_TOKEN`. Without `--pay` it
+   uses the free `/api/ai/analyze-pair`, a different analysis: cointegration,
+   spread z-score, half-life and a threshold-rebalancing backtest.
 3. **Route** — LI.FI quote with the *vault* as both sender and recipient.
 4. **`agentTrade(...)`** — submit. The vault takes the higher of our min-out and
    the oracle floor.

@@ -33,6 +33,12 @@ function signRequest(body: string): { signature: string; timestamp: string } {
   return { signature, timestamp };
 }
 
+export class AiAdvisorError extends Error {
+  constructor(readonly status: number, readonly detail: string) {
+    super(`AI Advisor returned ${status}: ${detail}`);
+  }
+}
+
 export async function callAiAdvisor<T = unknown>(
   endpoint: string,
   body: Record<string, unknown>
@@ -64,7 +70,14 @@ export async function callAiAdvisor<T = unknown>(
   if (!resp.ok) {
     const text = await resp.text();
     log.error("ai_client", `AI Advisor error: ${resp.status} ${text}`);
-    throw new Error(`AI Advisor returned ${resp.status}: ${text}`);
+    let detail = "";
+    try {
+      const parsed = JSON.parse(text).detail;
+      if (typeof parsed === "string") detail = parsed;
+    } catch {
+      // not JSON: nothing safe to repeat
+    }
+    throw new AiAdvisorError(resp.status, detail);
   }
 
   return resp.json() as Promise<T>;

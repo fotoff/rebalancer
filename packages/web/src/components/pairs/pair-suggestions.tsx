@@ -233,14 +233,9 @@ function PairCard({
         </Badge>
       </div>
 
-      {/* Regime + Edge */}
+      {/* Regime */}
       <div className="flex items-center gap-3 text-xs">
         <span className={regimeCfg.color}>{regimeCfg.label}</span>
-        {pair.expected_edge_bps > 0 && (
-          <span className="text-muted-foreground">
-            Edge: <span className="text-emerald-600">+{pair.expected_edge_bps.toFixed(0)} bps</span>
-          </span>
-        )}
       </div>
 
       {/* Divergence bars */}

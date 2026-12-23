@@ -14,7 +14,6 @@ export interface SuggestedPair {
   abs_divergence_max: number;
   regime: "MEAN_REVERSION" | "TREND" | "NEUTRAL";
   action: "HOLD" | "REBALANCE_NOW" | "SUGGEST_TRIGGERS";
-  expected_edge_bps: number;
   price_change_a_24h: number | null;
   price_change_b_24h: number | null;
   rationale: string;

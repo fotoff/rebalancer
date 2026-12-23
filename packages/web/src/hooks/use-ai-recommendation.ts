@@ -3,6 +3,9 @@
 import { useState, useCallback } from "react";
 import { signerError, useTriggerSigner } from "@/hooks/use-trigger-signer";
 
+// v2: earlier entries hold made-up edge and probability figures.
+const CACHE_PREFIX = "ai-rec-v2-";
+
 export interface AiRecommendation {
   version: string;
   pair: { tokenA: string; tokenB: string; symbolA: string; symbolB: string };
@@ -10,9 +13,13 @@ export interface AiRecommendation {
   timestamp: string;
   action: "HOLD" | "REBALANCE_NOW" | "SUGGEST_TRIGGERS";
   expected: {
-    expected_edge_bps: number;
+    /** Mean past result of the rule on this pair; null when it cannot be measured. */
+    expected_edge_bps: number | null;
     cost_bps: number;
-    p_win: number;
+    /** Share of those past occurrences that beat holding. */
+    p_win: number | null;
+    occurrences: number;
+    history_days: number;
     regime: "MEAN_REVERSION" | "TREND" | "NEUTRAL";
   };
   policy: {
@@ -51,6 +58,12 @@ export interface AiRecommendation {
     rebalance_pct: number;
     label: string;
   }>;
+  ai_review: {
+    verdict: "confirm" | "veto";
+    rationale: string;
+    risks: string[];
+    model: string;
+  } | null;
   recommendation_id: string;
   model_version: string;
 }
@@ -106,7 +119,7 @@ export function useAiRecommendation() {
         if (params.pairId) {
           try {
             localStorage.setItem(
-              `ai-rec-${params.pairId}`,
+              `${CACHE_PREFIX}${params.pairId}`,
               JSON.stringify({ ts: Date.now(), data })
             );
           } catch {
@@ -175,7 +188,7 @@ export function useAiRecommendation() {
   // so the UI can flag it as possibly outdated, or null if there's no cache.
   const loadCached = useCallback((pairId: string): number | null => {
     try {
-      const raw = localStorage.getItem(`ai-rec-${pairId}`);
+      const raw = localStorage.getItem(`${CACHE_PREFIX}${pairId}`);
       if (!raw) return null;
       const { ts, data } = JSON.parse(raw) as { ts: number; data: AiRecommendation };
       setRecommendation(data);

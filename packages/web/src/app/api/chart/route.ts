@@ -8,7 +8,8 @@ type PoolItem = {
   id: string;
   attributes?: {
     address?: string;
-    reserve_in_usd?: number;
+    reserve_in_usd?: string;
+    volume_usd?: { h24?: string };
     base_token_price_usd?: string;
   };
   relationships?: {
@@ -26,18 +27,17 @@ async function getBestPoolForToken(tokenAddr: string): Promise<string | null> {
   if (!res.ok) return null;
   const json = (await res.json()) as { data?: PoolItem[] };
   const pools = json.data ?? [];
+  // By volume: some pools report huge reserves and never trade.
+  const volume = (p: PoolItem) => Number(p.attributes?.volume_usd?.h24 ?? 0);
   const sorted = pools
-    .filter((p) => {
-      const reserve = p.attributes?.reserve_in_usd ?? 0;
-      return reserve > 100;
-    })
-    .sort((a, b) => (b.attributes?.reserve_in_usd ?? 0) - (a.attributes?.reserve_in_usd ?? 0));
+    .filter((p) => Number(p.attributes?.reserve_in_usd ?? 0) > 100)
+    .sort((a, b) => volume(b) - volume(a));
   const best = sorted[0];
   return best?.attributes?.address ?? null;
 }
 
-async function fetchOhlcv(poolAddr: string, timeframe = "day") {
-  const url = `${GEKKO_BASE}/networks/${NETWORK}/pools/${poolAddr}/ohlcv/${timeframe}`;
+async function fetchOhlcv(poolAddr: string, tokenAddr: string, timeframe = "day") {
+  const url = `${GEKKO_BASE}/networks/${NETWORK}/pools/${poolAddr}/ohlcv/${timeframe}?token=${tokenAddr}`; // without it: the price of the pool's base token
   const res = await fetch(url, {
     headers: { Accept: "application/json;version=20230203" },
     next: { revalidate: 300 },
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
     }
 
     const ohlcvResults = await Promise.all(
-      poolAddrs.map((p) => (p ? fetchOhlcv(p) : Promise.resolve([])))
+      poolAddrs.map((p, i) => (p ? fetchOhlcv(p, addresses[i]) : Promise.resolve([])))
     );
 
     const allTs = new Set<number>();

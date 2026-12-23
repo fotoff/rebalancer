@@ -299,9 +299,15 @@ async function getSignal(account, publicClient) {
  */
 function decide(signal) {
   if (typeof signal.action === "string") {
+    // "Rebalance" has a direction. Selling FROM on a signal to sell TO would be
+    // trading against what we just paid for.
+    const sells = signal.trade?.sell_token?.toLowerCase();
+    const ourWay = sells === FROM.toLowerCase();
     return {
-      trade: signal.action === "REBALANCE_NOW",
-      why: `action=${signal.action}${signal.regime ? ` regime=${signal.regime}` : ""}`,
+      trade: signal.action === "REBALANCE_NOW" && ourWay,
+      why:
+        `action=${signal.action}${signal.reason ? ` reason=${signal.reason}` : ""}` +
+        (signal.action === "REBALANCE_NOW" && !ourWay ? " (opposite direction)" : ""),
     };
   }
   const verdict = signal.backtest?.verdict ?? signal.verdict;

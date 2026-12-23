@@ -47,3 +47,6 @@ export function getFacilitator(): FacilitatorConfig | undefined {
     createAuthHeaders: createCdpAuthHeaders(keyId, keySecret),
   } as FacilitatorConfig;
 }
+
+export const X402_SIGNAL_DESCRIPTION =
+  "Rebalancing signal for a Base token pair: hold or trade, which token to sell and how much, and how the same rule performed on this pair's own recent history after estimated costs.";

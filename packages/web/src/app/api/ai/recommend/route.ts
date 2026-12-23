@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
           chainId: body.chain_id || 8453,
           action,
           jsonPayload: JSON.stringify(result),
-          modelVersion: (result.model_version as string) || "mvp-heuristic",
+          modelVersion: (result.model_version as string) || "",
           featureVersion: (result.feature_version as string) || "1.0.0",
         });
 
