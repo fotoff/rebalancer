@@ -4,8 +4,8 @@
  *
  * The whole point of this file is that it holds no funds. It trades out of a
  * vault someone else owns, inside limits they set, and the chain rejects it if
- * it steps outside them. It cannot withdraw, and it cannot beat the oracle
- * floor. So the interesting logic here is deciding *whether* to trade.
+ * it steps outside them. It cannot withdraw, and where the pair has an oracle it
+ * cannot accept a worse price. So the interesting logic here is deciding *whether* to trade.
  *
  * Each cycle:
  *   1. canTrade()  — ask the vault whether we're allowed right now, and why not
@@ -64,13 +64,15 @@ const PRIVATE_KEY = process.env.AGENT_PRIVATE_KEY;
 const API = process.env.REBALANCER_API || "https://tokenrebalancer.com";
 const INTERVAL_MS = Number(process.env.INTERVAL_MS || 15 * 60 * 1000);
 
-// The pair this agent is authorised for, and how much of `from` to move.
-const FROM = process.env.FROM_TOKEN || "0x4200000000000000000000000000000000000006"; // WETH
-const TO = process.env.TO_TOKEN || "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"; // USDC
-const TRADE_FRACTION = Number(process.env.TRADE_FRACTION || 0.25); // of vault balance
-const MIN_TRADE_USD = Number(process.env.MIN_TRADE_USD || 0.5);
-
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const WETH = "0x4200000000000000000000000000000000000006";
+
+// The pair this agent is authorised for, in the direction the agent page suggests.
+const FROM = process.env.FROM_TOKEN || USDC;
+const TO = process.env.TO_TOKEN || WETH;
+// Share of the vault's balance per trade, before the owner's limits cut it down.
+const TRADE_FRACTION = Number(process.env.TRADE_FRACTION || 0.25);
+
 const SIGNAL_PRICE = 10_000n; // $0.01, 6 decimals
 
 const LIFI_QUOTE_URL = "https://li.quest/v1/quote";
@@ -135,11 +137,12 @@ const VAULT_ABI = [
 ];
 
 function requireEnv() {
+  // The placeholders from .env.example count as missing too.
   const missing = [];
-  if (!VAULT) missing.push("AGENT_VAULT_ADDRESS");
-  if (!PRIVATE_KEY) missing.push("AGENT_PRIVATE_KEY");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(VAULT ?? "")) missing.push("AGENT_VAULT_ADDRESS");
+  if (!/^0x[0-9a-fA-F]{64}$/.test(PRIVATE_KEY ?? "")) missing.push("AGENT_PRIVATE_KEY");
   if (missing.length) {
-    console.error(`Missing env: ${missing.join(", ")}. See .env.example.`);
+    console.error(`Not set in .env, or not a full 0x… value: ${missing.join(", ")}.`);
     process.exit(1);
   }
 }
@@ -165,7 +168,7 @@ const pairKey = (a, b) =>
   keccak256(encodePacked(["address", "address"], [a, b]));
 
 /** Read the grant as it stands right now, straight from the vault. */
-async function readGrant(publicClient, agent) {
+async function readGrant(publicClient, agent, decimals) {
   const [p, remaining] = await Promise.all([
     publicClient.readContract({
       address: VAULT,
@@ -181,7 +184,7 @@ async function readGrant(publicClient, agent) {
     }),
   ]);
   const [enabled, maxSlippageBps, cooldown, lastExec, expiresAt, maxNotional, trustAgentMinOut] = p;
-  const unlimited = (v) => (v === 0n ? "unlimited" : formatUnits(v, 18));
+  const unlimited = (v) => (v === 0n ? "unlimited" : formatUnits(v, decimals));
   return {
     enabled,
     max_slippage_bps: Number(maxSlippageBps),
@@ -192,7 +195,9 @@ async function readGrant(publicClient, agent) {
     // Whose number becomes the floor: the oracle's, or the agent's own quote.
     quote_source: trustAgentMinOut ? "agent" : "oracle",
     budget_24h_remaining:
-      remaining > 2n ** 200n ? "unlimited" : formatUnits(remaining, 18),
+      remaining > 2n ** 200n ? "unlimited" : formatUnits(remaining, decimals),
+    // The most one trade may sell right now: raw units, kept out of the receipt.
+    cap: maxNotional !== 0n && maxNotional < remaining ? maxNotional : remaining,
   };
 }
 
@@ -215,7 +220,10 @@ function writeReceipt(r) {
  * dry run costs nothing.
  */
 async function getSignal(account, publicClient) {
-  const body = JSON.stringify({ tokenA: FROM, tokenB: TO });
+  // The free analysis measures how far tokenA strayed from tokenB, which says
+  // nothing when tokenA is a dollar. So the dollar, if any, goes second.
+  const [tokenA, tokenB] = FROM.toLowerCase() === USDC.toLowerCase() ? [TO, FROM] : [FROM, TO];
+  const body = JSON.stringify({ tokenA, tokenB });
   const headers = { "content-type": "application/json" };
 
   // Check we can actually afford the call. Without this the agent signs an
@@ -314,9 +322,14 @@ function decide(signal) {
   const z = signal.stats?.spread_zscore ?? signal.spread_zscore;
   const beats = verdict === "BEATS_HODL";
   const stretched = typeof z === "number" && Math.abs(z) >= 1.5;
+  // Above zero tokenA is the expensive one, below zero tokenB is.
+  const sellsA = FROM.toLowerCase() !== USDC.toLowerCase();
+  const ourWay = sellsA ? z > 0 : z < 0;
   return {
-    trade: beats && stretched,
-    why: `verdict=${verdict ?? "?"} z=${typeof z === "number" ? z.toFixed(2) : "?"}`,
+    trade: beats && stretched && ourWay,
+    why:
+      `verdict=${verdict ?? "?"} z=${typeof z === "number" ? z.toFixed(2) : "?"}` +
+      (beats && stretched && !ourWay ? " (opposite direction)" : ""),
   };
 }
 
@@ -390,15 +403,18 @@ async function cycle(publicClient, walletClient, account) {
     return;
   }
 
-  const amountIn =
-    (balance * BigInt(Math.round(TRADE_FRACTION * 10_000))) / 10_000n;
-  const human = formatUnits(amountIn, decimals);
-  log(`vault ${symbol} balance ${formatUnits(balance, decimals)}, trading ${human}`);
-
   // Snapshot the grant before acting, so the receipt shows the limits that
   // applied to this decision rather than whatever they are when it is read.
-  const grant = await readGrant(publicClient, account.address);
+  const { cap, ...grant } = await readGrant(publicClient, account.address, decimals);
   base.grant = grant;
+
+  const wanted =
+    (balance * BigInt(Math.round(TRADE_FRACTION * 10_000))) / 10_000n;
+  // A spent budget leaves a cap of zero: keep the wanted amount, so that the
+  // vault's refusal names the budget and not an empty trade.
+  const amountIn = cap > 0n && cap < wanted ? cap : wanted;
+  const human = formatUnits(amountIn, decimals);
+  log(`vault ${symbol} balance ${formatUnits(balance, decimals)}, trading ${human}`);
   base.intent = { amount_in: human, token: symbol };
 
   // 1. Ask the vault first — cheaper than a reverted transaction.
