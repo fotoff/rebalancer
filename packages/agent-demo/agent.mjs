@@ -147,6 +147,24 @@ function requireEnv() {
   }
 }
 
+/**
+ * Only --pay needs x402-fetch, and it brings hundreds of packages with it, so it
+ * is not installed by default. Say so at the start and not halfway through a cycle.
+ */
+async function requirePaymentLibrary() {
+  if (!PAY_FOR_SIGNAL) return;
+  try {
+    await import("x402-fetch");
+  } catch (e) {
+    if (e?.code !== "ERR_MODULE_NOT_FOUND") throw e;
+    console.error(
+      "--pay needs the x402-fetch package. Install it here with:\n" +
+        "  npm install --ignore-scripts --workspaces=false --no-save x402-fetch@1.2.0"
+    );
+    process.exit(1);
+  }
+}
+
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 // ─── Execution receipt ────────────────────────────────────
@@ -519,6 +537,7 @@ async function cycle(publicClient, walletClient, account) {
 
 async function main() {
   requireEnv();
+  await requirePaymentLibrary();
 
   const account = privateKeyToAccount(PRIVATE_KEY);
   const publicClient = createPublicClient({ chain: base, transport: http(RPC_URL) });

@@ -9,7 +9,6 @@
     "once": "node agent.mjs --once"
   },
   "dependencies": {
-    "viem": "^2.55.13",
-    "x402-fetch": "^1.2.0"
+    "viem": "^2.55.13"
   }
 }

@@ -49,13 +49,23 @@ with `--pay`. It never holds the traded funds.
 
 ```bash
 node agent.mjs --once          # one cycle, free signal, nothing broadcast
-node agent.mjs --once --pay    # same, but pay $0.01 over x402 for the signal
 node agent.mjs --execute       # live: real trades, on a loop
 ```
 
 **Nothing is broadcast without `--execute`.** A dry run does the full decision
 path — preflight, signal, route — and prints the transaction it would have sent.
 Start there.
+
+### Paid signal (optional)
+
+`--pay` buys the signal for $0.01 over x402. It needs one more package, which is
+not installed by default because it brings hundreds of others with it, about
+650 MB:
+
+```bash
+npm install --ignore-scripts --workspaces=false --no-save x402-fetch@1.2.0
+node agent.mjs --once --pay
+```
 
 ## What one cycle does
 
